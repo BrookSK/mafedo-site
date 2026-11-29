@@ -19,13 +19,17 @@ final class HomeController extends Controller
             'meta' => [
                 'title'       => c('home.seo_title') ?: $companyName,
                 'description' => c('home.seo_description'),
-                'og_image'    => upload_url(c('home.hero_image')),
+
                 'hero_header' => true,
                 'structured'  => [
                     '@context' => 'https://schema.org',
-                    '@type'    => 'Organization',
+                    '@type'    => 'GeneralContractor',
                     'name'     => $companyName,
                     'url'      => base_url(),
+                    'logo'     => asset('images/brand/icon-512.png'),
+                    'image'    => asset('images/brand/og-mafedo.jpg'),
+                    'slogan'   => c('geral.tagline'),
+                    'areaServed' => 'São Paulo, SP',
                     'email'    => Setting::get('contact_email', ''),
                     'telephone' => Setting::get('contact_phone', ''),
                 ],

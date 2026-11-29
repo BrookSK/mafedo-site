@@ -48,17 +48,25 @@ final class ContactController extends Controller
             $this->redirect('contato');
         }
 
+        // Poucos campos obrigatórios (nome e WhatsApp), conforme a revisão do cliente.
         $validator = new Validator($input, [
-            'name'    => 'required|max:160',
-            'email'   => 'required|email|max:160',
-            'phone'   => 'max:40',
-            'company' => 'max:160',
-            'subject' => 'max:200',
-            'message' => 'required|max:5000',
+            'name'                 => 'required|max:160',
+            'phone'                => 'required|phone|max:40',
+            'email'                => 'email|max:160',
+            'work_type'            => 'in:Residencial,Corporativo,Comercial',
+            'location_area'        => 'max:200',
+            'architecture_project' => 'in:Sim,Não,Em desenvolvimento',
+            'company'              => 'max:160',
+            'subject'              => 'max:200',
+            'message'              => 'max:5000',
         ], [
-            'name'    => 'Nome',
-            'email'   => 'E-mail',
-            'message' => 'Mensagem',
+            'name'                 => 'Nome',
+            'phone'                => 'WhatsApp',
+            'email'                => 'E-mail',
+            'work_type'            => 'Tipo de obra',
+            'location_area'        => 'Localização e área aproximada',
+            'architecture_project' => 'Projeto de arquitetura',
+            'message'              => 'Mensagem',
         ]);
 
         if ($validator->fails()) {
@@ -69,13 +77,18 @@ final class ContactController extends Controller
         }
 
         // Sanitiza entradas (strip_tags) — a exibição no admin também escapa com e().
+        $workType = $this->clean($this->request->str('work_type'));
         $data = [
             'name'       => $this->clean($this->request->str('name')),
             'email'      => mb_strtolower($this->request->str('email')),
             'phone'      => $this->clean($this->request->str('phone')),
             'company'    => $this->clean($this->request->str('company')),
-            'subject'    => $this->clean($this->request->str('subject')) ?: 'Contato pelo site',
+            'subject'    => $this->clean($this->request->str('subject'))
+                            ?: ('Atendimento pelo site' . ($workType !== '' ? ': obra ' . mb_strtolower($workType) : '')),
             'message'    => $this->clean((string) $this->request->input('message', '')),
+            'work_type'            => $workType,
+            'location_area'        => $this->clean($this->request->str('location_area')),
+            'architecture_project' => $this->clean($this->request->str('architecture_project')),
             'status'     => ContactMessage::STATUS_UNREAD,
             'ip_address' => $ip,
             'user_agent' => $this->request->userAgent(),
@@ -93,7 +106,7 @@ final class ContactController extends Controller
                 $to,
                 'Novo contato pelo site: ' . $data['subject'],
                 $this->buildEmailBody($data),
-                $data['email']
+                $data['email'] !== '' ? $data['email'] : null
             );
             $emailSent = $result['ok'];
             if (!$emailSent) {
@@ -123,12 +136,17 @@ final class ContactController extends Controller
         return '<div style="font-family:Arial,sans-serif;font-size:15px;color:#1b2435">'
             . '<h2 style="color:#01071F">Novo contato pelo site</h2>'
             . $row('Nome', $d['name'])
-            . $row('E-mail', $d['email'])
             . $row('WhatsApp', $d['phone'])
+            . $row('E-mail', $d['email'])
+            . $row('Tipo de obra', $d['work_type'])
+            . $row('Localização e área aproximada', $d['location_area'])
+            . $row('Projeto de arquitetura', $d['architecture_project'])
             . $row('Empresa', $d['company'])
             . $row('Assunto', $d['subject'])
-            . '<p style="margin:12px 0 4px"><strong>Mensagem:</strong></p>'
-            . '<p style="white-space:pre-wrap;background:#f4f6fb;padding:12px;border-radius:8px">' . e($d['message']) . '</p>'
+            . ($d['message'] !== ''
+                ? '<p style="margin:12px 0 4px"><strong>Mensagem:</strong></p>'
+                  . '<p style="white-space:pre-wrap;background:#f5f3ef;padding:12px;border-radius:8px">' . e($d['message']) . '</p>'
+                : '')
             . '</div>';
     }
 }

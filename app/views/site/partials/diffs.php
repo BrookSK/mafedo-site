@@ -5,7 +5,7 @@ $full = !empty($full);
 $diffs = content_items('geral', 'diferenciais_itens');
 if (!$diffs) return;
 ?>
-<section class="section<?= $full ? ' section--soft' : '' ?>">
+<section class="section" id="padrao-mafedo">
     <div class="container">
         <div class="sx-head reveal">
             <p class="eyebrow"><?= e(c('geral.diff_eyebrow')) ?></p>

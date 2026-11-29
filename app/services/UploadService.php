@@ -104,7 +104,38 @@ final class UploadService
 
         @chmod($targetPath, 0644);
 
+        // Cópia WebP (mais leve) ao lado do original. O site usa <picture> e
+        // cai no original se a cópia não existir (ex.: servidor sem GD/WebP).
+        if ($ext === 'jpg' || $ext === 'png') {
+            self::makeWebp($targetPath, $ext);
+        }
+
         return $relDir . '/' . $name;
+    }
+
+    /** Gera "arquivo.webp" ao lado de um JPG/PNG. Falhas são ignoradas. */
+    private static function makeWebp(string $path, string $ext): void
+    {
+        if (!function_exists('imagewebp')) {
+            return;
+        }
+        try {
+            $img = $ext === 'jpg' ? @imagecreatefromjpeg($path) : @imagecreatefrompng($path);
+            if ($img === false) {
+                return;
+            }
+            if ($ext === 'png') {
+                imagepalettetotruecolor($img);
+                imagealphablending($img, true);
+                imagesavealpha($img, true);
+            }
+            $webp = preg_replace('/\.(jpg|png)$/i', '.webp', $path);
+            if ($webp !== null && @imagewebp($img, $webp, 80)) {
+                @chmod($webp, 0644);
+            }
+        } catch (\Throwable $e) {
+            Logger::warning('Não foi possível gerar WebP: ' . $e->getMessage());
+        }
     }
 
     /** Remove um arquivo de upload pelo caminho relativo. */
@@ -123,6 +154,11 @@ final class UploadService
         $realFull = realpath($full);
         if ($realBase !== false && $realFull !== false && str_starts_with($realFull, $realBase) && is_file($realFull)) {
             @unlink($realFull);
+            // Remove também a cópia WebP gerada no upload, se houver.
+            $webp = preg_replace('/\.(jpe?g|png)$/i', '.webp', $realFull);
+            if ($webp !== null && $webp !== $realFull && is_file($webp)) {
+                @unlink($webp);
+            }
         }
     }
 

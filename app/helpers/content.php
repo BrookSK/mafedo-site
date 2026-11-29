@@ -8,7 +8,7 @@ use App\Models\Setting;
  * Conteúdo editável do site (textos e imagens de todas as páginas).
  *
  * Este arquivo define, em um só lugar:
- *  - as páginas e seções que aparecem em Painel > Conteúdo do site;
+ *  - as páginas e seções que aparecem em Painel > Textos e imagens do site;
  *  - os campos de cada seção (tipo, rótulo, dica);
  *  - o texto/imagem PADRÃO de cada campo.
  *
@@ -16,9 +16,12 @@ use App\Models\Setting;
  * "content.{pagina}.{campo}". Enquanto um campo não for editado (ou se voltar
  * a ser igual ao padrão), o site usa o padrão definido aqui.
  *
- * Seções com 'repeat' viram uma lista de itens (ex.: diferenciais). Um item com
+ * Seções com 'repeat' viram uma lista de itens (ex.: depoimentos). Um item com
  * o primeiro campo vazio não aparece no site, então dá para "apagar" um item
- * só limpando o título no painel.
+ * só limpando o primeiro campo no painel.
+ *
+ * Revisão do PDF do cliente (nov/2026): textos entre colchetes [assim] e os
+ * nomes "Nome do ..." são PROVISÓRIOS, à espera do conteúdo real do cliente.
  */
 
 if (!function_exists('content_schema')) {
@@ -33,94 +36,132 @@ if (!function_exists('content_schema')) {
             ['type' => $type, 'label' => $label, 'default' => $default, 'hint' => $hint];
 
         $img = '/assets/images/obras/';
+        $mock = 'Conteúdo provisório: substitua pelo texto real.';
 
         $schema = [
             // =================================================================
             'geral' => [
                 'label' => 'Geral (todas as páginas)',
-                'intro' => 'Itens que aparecem em várias páginas: menu, rodapé, números, diferenciais, missão e valores, faixa de contato e aviso de cookies. Telefone, e-mail, endereço, logos e WhatsApp ficam em Configurações.',
+                'intro' => 'Itens usados em várias páginas: menu, assinatura, números, método de trabalho, padrão Mafedo, missão e valores, responsabilidade técnica, faixa de contato, rodapé e aviso de cookies. Telefone, e-mail, endereço, logos e WhatsApp ficam em Configurações.',
                 'sections' => [
-                    'menu' => ['label' => 'Menu do topo', 'fields' => [
-                        'nav_home'     => $f('text', 'Item "Início"', 'Início'),
-                        'nav_about'    => $f('text', 'Item "A Mafedo"', 'A Mafedo'),
-                        'nav_services' => $f('text', 'Item "Segmentos" (página de serviços)', 'Segmentos'),
-                        'nav_projects' => $f('text', 'Item "Projetos"', 'Projetos'),
+                    'menu' => ['label' => 'Menu do topo', 'hint' => 'Deixe um item vazio para escondê-lo. A logo sempre leva à página inicial.', 'fields' => [
+                        'nav_home'     => $f('text', 'Item "Início"', '', 'Vazio por padrão: a logo já leva ao início.'),
+                        'nav_about'    => $f('text', 'Item "Sobre nós"', 'Sobre nós'),
+                        'nav_services' => $f('text', 'Item "Expertise" (segmentos)', 'Expertise'),
+                        'nav_projects' => $f('text', 'Item "Portfólio"', 'Portfólio'),
+                        'nav_method'   => $f('text', 'Item "Método Mafedo"', 'Método Mafedo'),
                         'nav_contact'  => $f('text', 'Item "Contato"', 'Contato'),
-                        'nav_cta'      => $f('text', 'Botão de destaque', 'Fale com a Mafedo'),
+                        'nav_cta'      => $f('text', 'Botão de destaque', 'Converse sobre sua obra'),
                     ]],
-                    'numeros' => ['label' => 'Nossa trajetória em números', 'hint' => 'Aparece na página inicial e em A Mafedo.', 'fields' => [
+                    'assinatura' => ['label' => 'Assinatura da marca', 'fields' => [
+                        'tagline' => $f('text', 'Assinatura', 'Compromisso, qualidade e confiança', 'Aparece no topo da página inicial e no rodapé.'),
+                    ]],
+                    'numeros' => ['label' => 'Números', 'hint' => 'Aparecem só na página inicial, logo abaixo do banner.', 'fields' => [
                         'numbers_image'   => $f('image', 'Imagem ao lado dos números', $img . 'residencial-estar-02.jpg', 'De preferência uma foto vertical (em pé).'),
-                        'numbers_eyebrow' => $f('text', 'Texto pequeno acima do título', 'Nossa trajetória em números'),
-                        'numbers_title'   => $f('text', 'Título', 'Experiência que se traduz em resultado.'),
+                        'numbers_eyebrow' => $f('text', 'Texto pequeno acima do título', 'Nossa trajetória'),
+                        'numbers_title'   => $f('text', 'Título', 'Experiência construída obra a obra.'),
                     ]],
-                    'numeros_itens' => ['label' => 'Números (itens)', 'repeat' => 3, 'prefix' => 'number',
+                    'numeros_itens' => ['label' => 'Números (itens)', 'repeat' => 4, 'prefix' => 'number',
+                        'hint' => 'O 4º item fica livre para um número opcional (metragem executada, escritórios parceiros, indicações, satisfação).',
                         'fields' => [
                             'value' => $f('text', 'Número em destaque', '', 'Ex.: 9, +400. Deixe vazio para esconder o item.'),
                             'label' => $f('text', 'Legenda'),
-                            'text'  => $f('textarea', 'Descrição'),
+                            'text'  => $f('textarea', 'Descrição curta'),
                         ],
                         'defaults' => [
-                            ['value' => '9', 'label' => 'anos de mercado', 'text' => 'Uma trajetória de experiência, evolução e compromisso com nossos clientes.'],
-                            ['value' => '+400', 'label' => 'projetos entregues', 'text' => 'Experiência consolidada em diferentes segmentos e níveis de complexidade.'],
-                            ['value' => 'Excelência', 'label' => 'no atendimento', 'text' => 'Compromisso com a transparência, a qualidade e a satisfação dos nossos clientes.'],
+                            ['value' => '9', 'label' => 'anos de atuação', 'text' => 'Trajetória construída em obras de diferentes portes e níveis de complexidade.'],
+                            ['value' => '+400', 'label' => 'projetos entregues', 'text' => 'Residências, escritórios e espaços comerciais executados pela nossa equipe.'],
+                            ['value' => '3', 'label' => 'segmentos de atuação', 'text' => 'Residencial, corporativo e comercial.'],
                         ],
                     ],
-                    'diferenciais' => ['label' => 'Nossos diferenciais', 'hint' => 'Na página inicial aparece o resumo; em A Mafedo aparece o texto completo.', 'fields' => [
-                        'diff_eyebrow' => $f('text', 'Texto pequeno acima do título', 'Nossos diferenciais'),
+                    'metodo' => ['label' => 'Nosso método de trabalho', 'hint' => 'Resumo na página inicial e versão completa (com fotos) na página Método Mafedo.', 'fields' => [
+                        'method_eyebrow' => $f('text', 'Texto pequeno acima do título', 'Nosso método de trabalho'),
+                        'method_title'   => $f('text', 'Título', 'Da viabilidade ao pós-obra.'),
+                        'method_text'    => $f('textarea', 'Texto', 'Seis etapas que organizam cada obra e dão previsibilidade a clientes e arquitetos.'),
+                        'method_btn'     => $f('text', 'Botão (página inicial)', 'Conheça o Método Mafedo'),
+                    ]],
+                    'metodo_itens' => ['label' => 'Etapas do método (itens)', 'repeat' => 6, 'prefix' => 'step',
+                        'hint' => 'As fotos aparecem na página Método Mafedo. Use fotos internas reais: planejamento, equipe em obra, suprimentos, inspeções, reuniões e entrega.',
+                        'fields' => [
+                            'title' => $f('text', 'Título', '', 'Deixe vazio para esconder a etapa.'),
+                            'text'  => $f('textarea', 'Texto'),
+                            'image' => $f('image', 'Foto da etapa (opcional)'),
+                        ],
+                        'defaults' => [
+                            ['title' => 'Planejamento e viabilidade', 'text' => 'Análise de escopo, projetos, orçamento, interferências e cronograma antes do início da execução.'],
+                            ['title' => 'Gestão técnica da execução', 'text' => 'Acompanhamento das equipes, controle dos serviços, compatibilização e resolução de interferências.'],
+                            ['title' => 'Gestão de suprimentos', 'text' => 'Integração entre compras, fornecedores, materiais e necessidades do cronograma.'],
+                            ['title' => 'Controle da qualidade', 'text' => 'Inspeções, procedimentos executivos, registros e acompanhamento dos padrões de acabamento.'],
+                            ['title' => 'Transparência e comunicação', 'text' => 'Informações sobre evolução da obra, custos, prazos e decisões necessárias ao longo da execução.'],
+                            ['title' => 'Entrega e pós-obra', 'text' => 'Vistorias finais, tratamento de pendências, orientações de manutenção e suporte conforme contrato.'],
+                        ],
+                    ],
+                    'diferenciais' => ['label' => 'O padrão Mafedo', 'hint' => 'Aparece na página Sobre nós.', 'fields' => [
+                        'diff_eyebrow' => $f('text', 'Texto pequeno acima do título', 'O padrão Mafedo'),
                         'diff_title'   => $f('text', 'Título', 'O que sustenta cada entrega.'),
                     ]],
-                    'diferenciais_itens' => ['label' => 'Diferenciais (itens)', 'repeat' => 6, 'prefix' => 'diff',
+                    'diferenciais_itens' => ['label' => 'O padrão Mafedo (itens)', 'repeat' => 6, 'prefix' => 'diff',
                         'fields' => [
                             'title'   => $f('text', 'Título', '', 'Deixe vazio para esconder o item.'),
                             'icon'    => $f('icon', 'Ícone'),
-                            'summary' => $f('textarea', 'Resumo (página inicial)'),
-                            'text'    => $f('textarea', 'Texto (A Mafedo)', '', 'Prefira textos curtos (uma ou duas frases) para os blocos ficarem alinhados.'),
+                            'summary' => $f('textarea', 'Resumo (usado se o texto ficar vazio)'),
+                            'text'    => $f('textarea', 'Texto', '', 'Prefira textos curtos (uma ou duas frases) para os blocos ficarem alinhados.'),
                         ],
                         'defaults' => [
-                            ['title' => 'Equipe especializada', 'icon' => 'people',
-                             'summary' => 'Profissionais qualificados e atentos a cada detalhe.',
-                             'text' => 'Profissionais qualificados, com conhecimento técnico e atenção aos detalhes em todas as etapas do projeto.'],
+                            ['title' => 'Equipe técnica multidisciplinar', 'icon' => 'people',
+                             'summary' => 'Engenharia, arquitetura e execução integradas.',
+                             'text' => 'Profissionais de engenharia, arquitetura e execução atuando de forma integrada em todas as etapas da obra.'],
                             ['title' => 'Gerenciamento de obras', 'icon' => 'gerenciamento',
                              'summary' => 'Planejamento, acompanhamento técnico e controle de custos.',
-                             'text' => 'Gestão estruturada, com planejamento, acompanhamento técnico e controle dos custos, para mais segurança e tranquilidade.'],
-                            ['title' => 'Compromisso com os prazos', 'icon' => 'clock',
+                             'text' => 'Planejamento, acompanhamento técnico e controle de custos, com decisões registradas e compartilhadas.'],
+                            ['title' => 'Gestão e controle de cronograma', 'icon' => 'clock',
                              'summary' => 'Cronogramas planejados e acompanhados de perto.',
-                             'text' => 'Planejamento estratégico e acompanhamento contínuo das atividades para respeitar cada cronograma.'],
-                            ['title' => 'Logística eficiente', 'icon' => 'logistica',
+                             'text' => 'Cronogramas detalhados e acompanhados semana a semana, com ajustes antecipados quando necessário.'],
+                            ['title' => 'Gestão integrada de suprimentos', 'icon' => 'logistica',
                              'summary' => 'Materiais e equipes no momento certo.',
-                             'text' => 'Integração entre fornecedores e equipes, com agilidade no fornecimento de materiais e menos interrupções na obra.'],
-                            ['title' => 'Expertise técnica', 'icon' => 'expertise',
-                             'summary' => 'Das reformas pontuais às obras mais complexas.',
-                             'text' => 'Experiência para executar desde reformas pontuais até intervenções de maior complexidade, com soluções personalizadas.'],
+                             'text' => 'Compras, fornecedores e entregas alinhados ao cronograma, com menos interrupções na obra.'],
+                            ['title' => 'Rigor técnico na execução', 'icon' => 'expertise',
+                             'summary' => 'Procedimentos executivos e inspeções.',
+                             'text' => 'Procedimentos executivos, inspeções e conferência de cada etapa antes de seguir para a próxima.'],
+                            ['title' => 'Atendimento personalizado', 'icon' => 'shield',
+                             'summary' => 'Um interlocutor técnico do início ao fim.',
+                             'text' => 'Um interlocutor técnico acompanha cliente e arquitetura do primeiro contato até o pós-obra.'],
                         ],
                     ],
-                    'mvv' => ['label' => 'Missão, visão e valores', 'hint' => 'Aparece na página inicial e em A Mafedo.', 'fields' => [
+                    'mvv' => ['label' => 'Missão, visão e valores', 'hint' => 'Aparece só na página Sobre nós.', 'fields' => [
                         'mvv_eyebrow' => $f('text', 'Texto pequeno acima do título', 'O que nos guia'),
                         'mvv_title'   => $f('text', 'Título', 'Missão, visão e valores.'),
-                        'mission'     => $f('textarea', 'Missão', 'Desenvolver soluções em engenharia, construção e reformas com qualidade, planejamento eficiente e respeito às necessidades de cada cliente.'),
-                        'vision'      => $f('textarea', 'Visão', 'Ser referência em obras residenciais, corporativas e comerciais pela excelência na execução e pela confiança construída em cada entrega.'),
-                        'values'      => $f('textarea', 'Valores', 'Compromisso, qualidade, confiança, transparência, responsabilidade técnica e respeito aos prazos.'),
+                        'mission'     => $f('textarea', 'Missão', 'Materializar projetos com excelência técnica, gestão responsável e respeito às expectativas de cada cliente.'),
+                        'vision'      => $f('textarea', 'Visão', 'Consolidar-se como referência em engenharia e execução de obras de alto padrão, reconhecida pela consistência de suas entregas.'),
+                        'values'      => $f('textarea', 'Valores', 'Ética, transparência, responsabilidade técnica, respeito à arquitetura, precisão executiva e compromisso com as pessoas.'),
+                    ]],
+                    'credenciais' => ['label' => 'Responsabilidade técnica e certificações', 'hint' => 'Aparece na página Método Mafedo e no rodapé (só o registro).', 'fields' => [
+                        'cred_title'     => $f('text', 'Título', 'Responsabilidade técnica'),
+                        'cred_text'      => $f('textarea', 'Texto', 'As obras são conduzidas por engenheiro responsável, com Anotação de Responsabilidade Técnica (ART) conforme o escopo contratado.', $mock),
+                        'crea'           => $f('text', 'Registro no CREA', 'CREA-SP nº [a informar]', 'Ex.: CREA-SP nº 0000000000. Deixe vazio para esconder.'),
+                        'certifications' => $f('textarea', 'Certificações e associações', '[Certificações, associações e seguros a informar]', 'Uma por linha. Deixe vazio para esconder.'),
                     ]],
                     'cta' => ['label' => 'Faixa de contato (fim das páginas)', 'fields' => [
-                        'cta_eyebrow'  => $f('text', 'Texto pequeno acima do título', 'Mafedo Engenharia'),
-                        'cta_title'    => $f('text', 'Título', 'Conte com a Mafedo.'),
-                        'cta_text'     => $f('text', 'Subtítulo', 'Compromisso, qualidade e confiança. Fale com a nossa equipe pelo canal que preferir.'),
+                        'cta_eyebrow'  => $f('text', 'Texto pequeno acima do título', 'Atendimento'),
+                        'cta_title'    => $f('text', 'Título', 'Seu próximo projeto começa aqui.'),
+                        'cta_text'     => $f('text', 'Subtítulo', 'Conte-nos sobre a sua obra. Nossa equipe retorna para entender o projeto e os próximos passos.'),
+                        'cta_message'  => $f('text', 'Botão principal (formulário)', 'Converse sobre sua obra'),
                         'cta_whatsapp' => $f('text', 'Botão WhatsApp', 'WhatsApp'),
-                        'cta_instagram'=> $f('text', 'Botão Instagram', 'Instagram'),
-                        'cta_message'  => $f('text', 'Botão mensagem', 'Enviar mensagem'),
+                        'cta_instagram'=> $f('text', 'Botão Instagram', '', 'Vazio por padrão (botões mais discretos). Preencha para exibir.'),
                     ]],
                     'rodape' => ['label' => 'Rodapé', 'fields' => [
-                        'footer_text'     => $f('textarea', 'Texto abaixo da logo', 'Há 9 anos desenvolvendo soluções em engenharia, construção e reformas, com compromisso, qualidade e confiança.'),
+                        'footer_text'     => $f('textarea', 'Texto abaixo da logo', 'Engenharia e execução de obras de alto padrão em São Paulo.'),
                         'footer_col1'     => $f('text', 'Título da coluna 1', 'Institucional'),
-                        'footer_col2'     => $f('text', 'Título da coluna 2', 'Segmentos'),
+                        'footer_col2'     => $f('text', 'Título da coluna 2', 'Expertise'),
                         'footer_col3'     => $f('text', 'Título da coluna 3', 'Contato'),
-                        'footer_cta'      => $f('text', 'Link de contato', 'Fale com a Mafedo'),
+                        'footer_cta'      => $f('text', 'Link de contato', 'Converse sobre sua obra'),
                         'footer_rights'   => $f('text', 'Texto de direitos', 'Todos os direitos reservados.'),
+                        'footer_admin'    => $f('text', 'Link do painel (discreto)', 'Acesso da equipe', 'Leva ao painel administrativo. Deixe vazio para esconder.'),
                     ]],
                     'cookies' => ['label' => 'Aviso de cookies', 'fields' => [
-                        'cookie_text'   => $f('textarea', 'Texto', 'Usamos cookies para melhorar sua experiência de navegação. Ao continuar, você concorda com nossa Política de Privacidade.', 'As palavras "Política de Privacidade" viram link automaticamente.'),
+                        'cookie_text'   => $f('textarea', 'Texto', 'Usamos cookies essenciais para o funcionamento do site e, com a sua autorização, cookies de medição de audiência. Saiba mais na Política de Privacidade.', 'As palavras "Política de Privacidade" viram link automaticamente. A medição (Google Analytics) só é carregada depois de "Aceitar".'),
                         'cookie_accept' => $f('text', 'Botão aceitar', 'Aceitar'),
-                        'cookie_reject' => $f('text', 'Botão rejeitar', 'Rejeitar'),
+                        'cookie_reject' => $f('text', 'Botão rejeitar', 'Apenas essenciais'),
                     ]],
                 ],
             ],
@@ -129,147 +170,271 @@ if (!function_exists('content_schema')) {
             'home' => [
                 'label' => 'Página inicial',
                 'url' => '/',
+                'intro' => 'Ordem da página: abertura, números, portfólio selecionado, expertise, método de trabalho, apresentação da Mafedo, parceria com arquitetos, depoimentos e convite para atendimento.',
                 'sections' => [
                     'seo' => ['label' => 'Google e redes sociais (SEO)', 'fields' => [
-                        'seo_title'       => $f('text', 'Título da aba / Google', 'Mafedo Engenharia | Compromisso, qualidade e confiança'),
-                        'seo_description' => $f('textarea', 'Descrição no Google', 'Há 9 anos, a Mafedo Engenharia desenvolve soluções em engenharia, construção e reformas para os segmentos residencial, corporativo e comercial. Mais de 400 projetos entregues.'),
+                        'seo_title'       => $f('text', 'Título da aba / Google', 'Mafedo Engenharia | Reformas de Alto Padrão em São Paulo'),
+                        'seo_description' => $f('textarea', 'Descrição no Google', 'Engenharia e execução de reformas de alto padrão em São Paulo. Há nove anos transformando projetos de arquitetura em espaços residenciais, corporativos e comerciais.'),
                     ]],
-                    'hero' => ['label' => 'Topo (banner principal)', 'fields' => [
+                    'hero' => ['label' => 'Abertura (banner principal)', 'fields' => [
                         'hero_image'     => $f('image', 'Imagem de fundo', $img . 'residencial-estar-01.jpg', 'Use uma foto horizontal, de pelo menos 1600 px de largura.'),
-                        'hero_eyebrow'   => $f('text', 'Texto pequeno acima do título', 'Mafedo Engenharia'),
-                        'hero_title'     => $f('text', 'Título', 'Compromisso, qualidade e confiança.'),
-                        'hero_subtitle'  => $f('textarea', 'Subtítulo', 'Há 9 anos desenvolvendo soluções em engenharia, construção e reformas para os segmentos residencial, corporativo e comercial.'),
-                        'hero_btn1'      => $f('text', 'Botão principal', 'Ver portfólio'),
-                        'hero_btn2'      => $f('text', 'Botão WhatsApp', 'Falar no WhatsApp'),
+                        'hero_eyebrow'   => $f('text', 'Texto pequeno acima do título', 'Engenharia de alto padrão | São Paulo'),
+                        'hero_title'     => $f('text', 'Título', 'Precisão na execução. Excelência em cada detalhe.'),
+                        'hero_subtitle'  => $f('textarea', 'Subtítulo', 'Há nove anos transformando projetos de arquitetura em espaços de alto padrão, com rigor técnico, gestão estruturada e respeito a cada detalhe.'),
+                        'hero_btn1'      => $f('text', 'Botão principal (portfólio)', 'Conheça nossas obras'),
+                        'hero_btn2'      => $f('text', 'Botão secundário (WhatsApp)', 'Converse com nossa equipe'),
                     ]],
-                    'atalhos' => ['label' => 'Barra de atalhos (rodapé do banner)', 'hint' => 'Cada item leva direto à seção da própria página inicial. Deixe vazio para esconder.', 'fields' => [
-                        'jump_about'    => $f('text', 'Atalho para "Sobre"', 'A Mafedo'),
-                        'jump_services' => $f('text', 'Atalho para "Segmentos"', 'Segmentos'),
+                    'atalhos' => ['label' => 'Barra de atalhos (rodapé do banner)', 'hint' => 'Cada item leva direto à seção da própria página inicial. Deixe vazio para esconder. No celular a barra não aparece.', 'fields' => [
                         'jump_projects' => $f('text', 'Atalho para "Portfólio"', 'Portfólio'),
-                        'jump_values'   => $f('text', 'Atalho para "Missão e valores"', 'Missão e valores'),
+                        'jump_services' => $f('text', 'Atalho para "Expertise"', 'Expertise'),
+                        'jump_method'   => $f('text', 'Atalho para "Método"', 'Método'),
+                        'jump_about'    => $f('text', 'Atalho para "A Mafedo"', 'A Mafedo'),
                         'jump_contact'  => $f('text', 'Atalho para "Contato"', 'Contato'),
                     ]],
-                    'sobre' => ['label' => 'Sobre a Mafedo', 'fields' => [
-                        'about_image'   => $f('image', 'Imagem', $img . 'corporativo-escritorio.jpg'),
-                        'about_eyebrow' => $f('text', 'Texto pequeno acima do título', 'Sobre a Mafedo'),
-                        'about_title'   => $f('text', 'Título', 'Engenharia, construção e reformas com excelência em cada etapa.'),
-                        'about_text'    => $f('textarea', 'Texto', "Com 9 anos de atuação no mercado, a Mafedo Engenharia desenvolve soluções em engenharia, construção e reformas, atendendo aos segmentos residencial, corporativo e comercial.\n\nCom mais de 400 projetos entregues, reunimos experiência técnica, equipes qualificadas e uma gestão comprometida com a excelência em cada etapa da obra.", 'Deixe uma linha em branco para separar parágrafos.'),
-                        'about_btn'     => $f('text', 'Botão', 'Conheça a Mafedo'),
+                    'portfolio' => ['label' => 'Portfólio selecionado', 'hint' => 'As obras vêm de Projetos (as marcadas como "Destacar na Home"). O ideal é uma por segmento.', 'fields' => [
+                        'projects_eyebrow' => $f('text', 'Texto pequeno acima do título', 'Obras realizadas'),
+                        'projects_title'   => $f('text', 'Título', 'Portfólio selecionado.'),
+                        'projects_text'    => $f('textarea', 'Texto', 'Uma obra por segmento, com o desafio técnico que cada uma exigiu.'),
+                        'challenge_label'  => $f('text', 'Rótulo do desafio', 'Desafio'),
+                        'projects_btn'     => $f('text', 'Botão', 'Explore nosso portfólio'),
                     ]],
-                    'segmentos' => ['label' => 'Segmentos de atuação', 'hint' => 'A lista vem de Serviços (os marcados como "Destacar na Home").', 'fields' => [
-                        'services_eyebrow' => $f('text', 'Texto pequeno acima do título', 'Nossos segmentos de atuação'),
+                    'segmentos' => ['label' => 'Nossa expertise', 'hint' => 'A lista vem de Serviços (os marcados como "Destacar na Home").', 'fields' => [
+                        'services_eyebrow' => $f('text', 'Texto pequeno acima do título', 'Nossa expertise'),
                         'services_title'   => $f('text', 'Título', 'Residencial, corporativo e comercial.'),
                     ]],
-                    'portfolio' => ['label' => 'Portfólio', 'hint' => 'Os projetos vêm de Projetos (os marcados como destaque).', 'fields' => [
-                        'projects_eyebrow' => $f('text', 'Texto pequeno acima do título', 'Portfólio'),
-                        'projects_title'   => $f('text', 'Título', 'Projetos entregues com atenção a cada detalhe.'),
-                        'projects_btn'     => $f('text', 'Botão', 'Ver todos os projetos'),
+                    'sobre' => ['label' => 'Apresentação da Mafedo', 'fields' => [
+                        'about_image'   => $f('image', 'Imagem', $img . 'residencial-living-02.jpg'),
+                        'about_eyebrow' => $f('text', 'Texto pequeno acima do título', 'A Mafedo'),
+                        'about_title'   => $f('text', 'Título', 'Engenharia que valoriza cada detalhe'),
+                        'about_text'    => $f('textarea', 'Texto', "Com nove anos de atuação e mais de 400 projetos entregues, a Mafedo Engenharia consolidou sua trajetória no mercado de construção e reformas, atuando nos segmentos residencial, corporativo e comercial.\n\nAcreditamos que uma obra de excelência começa muito antes da execução. Ela nasce de um planejamento criterioso, da integração entre profissionais e da atenção dedicada a cada decisão ao longo do processo.\n\nUnimos conhecimento técnico, gestão estruturada e sensibilidade para compreender as particularidades de cada projeto, respeitando sua essência arquitetônica e as expectativas de nossos clientes.\n\nMais do que executar obras, construímos relações de confiança e entregamos espaços que refletem a qualidade, o cuidado e a responsabilidade presentes em nossa forma de trabalhar.", 'Deixe uma linha em branco para separar parágrafos.'),
+                        'about_btn'     => $f('text', 'Botão', 'Sobre nós'),
                     ]],
+                    'arquitetos' => ['label' => 'Parceria com arquitetos', 'fields' => [
+                        'arch_image'    => $f('image', 'Imagem', $img . 'residencial-living-01.jpg', 'Sugestão: foto de obra feita com escritório parceiro.'),
+                        'arch_eyebrow'  => $f('text', 'Texto pequeno acima do título', 'Para arquitetos e designers de interiores'),
+                        'arch_title'    => $f('text', 'Título', 'Grandes projetos merecem uma execução à altura.'),
+                        'arch_text'     => $f('textarea', 'Texto', "A Mafedo Engenharia atua em parceria com arquitetos e designers de interiores, compreendendo a importância de preservar a identidade, a intenção e os detalhes de cada projeto.\n\nNossa atuação integra conhecimento técnico, planejamento, comunicação e precisão executiva, proporcionando aos profissionais de arquitetura a segurança de contar com uma equipe comprometida com a materialização de suas ideias.", 'Deixe uma linha em branco para separar parágrafos.'),
+                        'arch_btn'      => $f('text', 'Botão', 'Vamos construir essa parceria?'),
+                        'partners_title'=> $f('text', 'Título dos escritórios parceiros', 'Escritórios parceiros'),
+                    ]],
+                    'parceiros_itens' => ['label' => 'Escritórios parceiros (itens)', 'repeat' => 8, 'prefix' => 'partner',
+                        'hint' => 'Com logo, a logo aparece em tons neutros. Sem logo, aparece o nome. Deixe o nome vazio para esconder.',
+                        'fields' => [
+                            'name' => $f('text', 'Nome do escritório'),
+                            'logo' => $f('image', 'Logo (opcional)'),
+                        ],
+                        'defaults' => [
+                            ['name' => 'Escritório parceiro 01'],
+                            ['name' => 'Escritório parceiro 02'],
+                            ['name' => 'Escritório parceiro 03'],
+                            ['name' => 'Escritório parceiro 04'],
+                        ],
+                    ],
+                    'depoimentos' => ['label' => 'Depoimentos', 'fields' => [
+                        'testi_eyebrow' => $f('text', 'Texto pequeno acima do título', 'Depoimentos'),
+                        'testi_title'   => $f('text', 'Título', 'Quem já construiu com a Mafedo.'),
+                    ]],
+                    'depoimentos_itens' => ['label' => 'Depoimentos (itens)', 'repeat' => 6, 'prefix' => 'testi',
+                        'hint' => 'Use depoimentos reais e identificados (nome e obra ou escritório), com autorização. Deixe o texto vazio para esconder.',
+                        'fields' => [
+                            'quote' => $f('textarea', 'Depoimento'),
+                            'name'  => $f('text', 'Nome'),
+                            'role'  => $f('text', 'Identificação', '', 'Ex.: Cliente | Apartamento | Jardins ou Arquiteta | Nome do escritório'),
+                        ],
+                        'defaults' => [
+                            ['quote' => '[Depoimento de cliente residencial a ser enviado pela Mafedo: relato sobre o acompanhamento da obra, a comunicação com a equipe e o resultado entregue.]',
+                             'name' => 'Nome do cliente', 'role' => 'Cliente | Apartamento | Jardins'],
+                            ['quote' => '[Depoimento de arquiteto ou designer parceiro a ser enviado pela Mafedo: relato sobre a execução do projeto e o respeito aos detalhes.]',
+                             'name' => 'Nome do arquiteto', 'role' => 'Arquitetura | Escritório parceiro'],
+                            ['quote' => '[Depoimento de cliente corporativo a ser enviado pela Mafedo: relato sobre prazo, organização e convivência da obra com a rotina da empresa.]',
+                             'name' => 'Nome do responsável', 'role' => 'Cliente | Escritório | Faria Lima'],
+                        ],
+                    ],
                 ],
             ],
 
             // =================================================================
             'sobre' => [
-                'label' => 'A Mafedo',
+                'label' => 'Sobre nós',
                 'url' => '/sobre',
+                'intro' => 'História, evolução, liderança e equipe técnica. O padrão Mafedo e missão, visão e valores ficam em Geral.',
                 'sections' => [
                     'seo' => ['label' => 'Google e redes sociais (SEO)', 'fields' => [
-                        'seo_title'       => $f('text', 'Título da aba / Google', 'Sobre a Mafedo Engenharia'),
-                        'seo_description' => $f('textarea', 'Descrição no Google', 'Conheça a Mafedo Engenharia: 9 anos de mercado, mais de 400 projetos entregues e atuação nos segmentos residencial, corporativo e comercial.'),
+                        'seo_title'       => $f('text', 'Título da aba / Google', 'Sobre nós | Mafedo Engenharia'),
+                        'seo_description' => $f('textarea', 'Descrição no Google', 'Conheça a história, a liderança e a equipe técnica da Mafedo Engenharia, empresa de engenharia e execução de obras de alto padrão em São Paulo.'),
                     ]],
-                    'intro' => ['label' => 'Topo da página', 'fields' => [
-                        'intro_image'   => $f('image', 'Imagem', $img . 'residencial-living-02.jpg'),
-                        'intro_eyebrow' => $f('text', 'Texto pequeno acima do título', 'Sobre a Mafedo'),
-                        'intro_title'   => $f('text', 'Título', 'Compromisso, qualidade e confiança.'),
-                        'intro_text'    => $f('textarea', 'Texto', "Com 9 anos de atuação no mercado, a Mafedo Engenharia desenvolve soluções em engenharia, construção e reformas, atendendo aos segmentos residencial, corporativo e comercial.\n\nNossa trajetória é construída com base no compromisso com a qualidade, no planejamento eficiente e no respeito às necessidades de cada cliente.\n\nCom mais de 400 projetos entregues, reunimos experiência técnica, equipes qualificadas e uma gestão comprometida com a excelência em cada etapa da obra.", 'Deixe uma linha em branco para separar parágrafos.'),
+                    'intro' => ['label' => 'História', 'fields' => [
+                        'intro_image'   => $f('image', 'Imagem', $img . 'corporativo-escritorio.jpg'),
+                        'intro_eyebrow' => $f('text', 'Texto pequeno acima do título', 'Sobre nós'),
+                        'intro_title'   => $f('text', 'Título', 'Uma trajetória construída obra a obra.'),
+                        'intro_text'    => $f('textarea', 'Texto', "A Mafedo Engenharia nasceu em São Paulo com o propósito de executar projetos de arquitetura com o mesmo cuidado com que foram desenhados.\n\n[Texto provisório. A história completa da empresa, com a origem, os fundadores e os marcos mais importantes, será enviada pela Mafedo.]", $mock . ' Deixe uma linha em branco para separar parágrafos.'),
                     ]],
-                    'abordagem' => ['label' => 'Nossa abordagem', 'fields' => [
-                        'approach_image'   => $f('image', 'Imagem', $img . 'obra-em-execucao.jpg'),
-                        'approach_eyebrow' => $f('text', 'Texto pequeno acima do título', 'Nossa abordagem'),
-                        'approach_title'   => $f('text', 'Título', 'Do planejamento à entrega, com acompanhamento técnico.'),
-                        'approach_text'    => $f('textarea', 'Texto', 'Aliamos conhecimento técnico, gestão eficiente e soluções personalizadas para transformar projetos em ambientes funcionais, valorizados e executados com excelência.'),
-                        'approach_list'    => $f('textarea', 'Lista de destaques', "Planejamento e definição clara de responsabilidades\nAcompanhamento técnico em todas as etapas\nControle de custos e respeito aos cronogramas\nIntegração entre fornecedores e equipes", 'Um item por linha.'),
-                        'approach_btn'     => $f('text', 'Botão', 'Ver projetos'),
+                    'evolucao' => ['label' => 'Nossa evolução', 'fields' => [
+                        'evo_eyebrow' => $f('text', 'Texto pequeno acima do título', 'Nossa evolução'),
+                        'evo_title'   => $f('text', 'Título', 'Como chegamos até aqui.'),
                     ]],
-                    'segmentos' => ['label' => 'Segmentos', 'hint' => 'A lista vem de Serviços (todos os ativos).', 'fields' => [
-                        'segments_eyebrow' => $f('text', 'Texto pequeno acima do título', 'Nossos segmentos de atuação'),
-                        'segments_title'   => $f('text', 'Título', 'Três segmentos, a mesma exigência de qualidade.'),
+                    'evolucao_itens' => ['label' => 'Evolução (marcos)', 'repeat' => 6, 'prefix' => 'evo',
+                        'hint' => $mock . ' Deixe o período vazio para esconder o marco.',
+                        'fields' => [
+                            'period' => $f('text', 'Período ou ano', '', 'Ex.: 2017'),
+                            'title'  => $f('text', 'Título'),
+                            'text'   => $f('textarea', 'Texto'),
+                        ],
+                        'defaults' => [
+                            ['period' => 'Início', 'title' => 'Fundação em São Paulo', 'text' => '[Como e por que a empresa começou.]'],
+                            ['period' => 'Crescimento', 'title' => 'Obras corporativas e comerciais', 'text' => '[Quando a atuação se ampliou para escritórios e espaços comerciais.]'],
+                            ['period' => 'Hoje', 'title' => 'Três segmentos de atuação', 'text' => 'Obras residenciais, corporativas e comerciais, com equipe técnica multidisciplinar e parceria com escritórios de arquitetura.'],
+                        ],
+                    ],
+                    'fundadores' => ['label' => 'Liderança', 'fields' => [
+                        'founders_eyebrow' => $f('text', 'Texto pequeno acima do título', 'Liderança'),
+                        'founders_title'   => $f('text', 'Título', 'Quem conduz a Mafedo.'),
                     ]],
+                    'fundadores_itens' => ['label' => 'Fundadores e liderança (pessoas)', 'repeat' => 4, 'prefix' => 'founder',
+                        'hint' => $mock . ' Foto vertical, de preferência com fundo neutro. Deixe o nome vazio para esconder.',
+                        'fields' => [
+                            'name'  => $f('text', 'Nome'),
+                            'role'  => $f('text', 'Cargo e formação'),
+                            'photo' => $f('image', 'Foto'),
+                            'text'  => $f('textarea', 'Apresentação curta'),
+                        ],
+                        'defaults' => [
+                            ['name' => 'Nome do sócio-fundador', 'role' => 'Engenheiro civil | Sócio-fundador', 'text' => '[Formação, experiência e papel na Mafedo.]'],
+                            ['name' => 'Nome do sócio-fundador', 'role' => 'Cargo | Sócio-fundador', 'text' => '[Formação, experiência e papel na Mafedo.]'],
+                        ],
+                    ],
+                    'equipe' => ['label' => 'Equipe técnica', 'fields' => [
+                        'team_eyebrow' => $f('text', 'Texto pequeno acima do título', 'Equipe técnica'),
+                        'team_title'   => $f('text', 'Título', 'Profissionais no escritório e em obra.'),
+                        'team_text'    => $f('textarea', 'Texto', 'Engenheiros, arquitetos, encarregados e equipes de execução trabalham de forma integrada, com procedimentos de segurança e uso de EPIs nas frentes de obra.', $mock),
+                    ]],
+                    'equipe_fotos' => ['label' => 'Fotos da equipe', 'repeat' => 4, 'prefix' => 'teamphoto',
+                        'hint' => 'Fotos reais: liderança, escritório e equipes em obra com EPIs. Sem foto, aparece um espaço reservado. Deixe a legenda vazia para esconder.',
+                        'fields' => [
+                            'caption' => $f('text', 'Legenda'),
+                            'image'   => $f('image', 'Foto'),
+                        ],
+                        'defaults' => [
+                            ['caption' => 'Liderança'],
+                            ['caption' => 'Escritório'],
+                            ['caption' => 'Equipe em obra, com EPIs'],
+                        ],
+                    ],
+                ],
+            ],
+
+            // =================================================================
+            'metodo' => [
+                'label' => 'Método Mafedo',
+                'url' => '/metodo',
+                'intro' => 'As seis etapas (título, texto e foto) ficam em Geral > Etapas do método.',
+                'sections' => [
+                    'seo' => ['label' => 'Google e redes sociais (SEO)', 'fields' => [
+                        'seo_title'       => $f('text', 'Título da aba / Google', 'Método Mafedo | Mafedo Engenharia'),
+                        'seo_description' => $f('textarea', 'Descrição no Google', 'Planejamento, gestão técnica, suprimentos, controle da qualidade, comunicação e pós-obra: conheça o método de trabalho da Mafedo Engenharia.'),
+                    ]],
+                    'topo' => ['label' => 'Topo da página', 'fields' => [
+                        'head_eyebrow' => $f('text', 'Texto pequeno acima do título', 'Método Mafedo'),
+                        'head_title'   => $f('text', 'Título', 'Nosso método de trabalho.'),
+                        'head_text'    => $f('textarea', 'Texto', 'Uma obra de alto padrão depende de decisões tomadas no momento certo. Nosso método organiza cada etapa, do estudo de viabilidade ao suporte depois da entrega.'),
+                    ]],
+                    'seguranca' => ['label' => 'Sua obra conduzida com segurança e transparência', 'fields' => [
+                        'safe_image'   => $f('image', 'Imagem', $img . 'obra-em-execucao.jpg'),
+                        'safe_eyebrow' => $f('text', 'Texto pequeno acima do título', 'Experiência do cliente'),
+                        'safe_title'   => $f('text', 'Título', 'Sua obra conduzida com segurança e transparência.'),
+                        'safe_text'    => $f('textarea', 'Texto', 'O que você pode esperar da Mafedo durante a obra.', $mock),
+                    ]],
+                    'seguranca_itens' => ['label' => 'Segurança e transparência (itens)', 'repeat' => 8, 'prefix' => 'safe',
+                        'hint' => $mock . ' Deixe o título vazio para esconder o item.',
+                        'fields' => [
+                            'title' => $f('text', 'Título'),
+                            'text'  => $f('textarea', 'Texto'),
+                        ],
+                        'defaults' => [
+                            ['title' => 'Acompanhamento da obra', 'text' => 'Relatórios periódicos com fotos, avanço físico e próximos passos.'],
+                            ['title' => 'Custos e serviços adicionais', 'text' => 'Qualquer serviço fora do escopo é orçado e aprovado por escrito antes da execução.'],
+                            ['title' => 'Comunicação com a arquitetura', 'text' => 'Dúvidas e ajustes de projeto são tratados diretamente com o escritório responsável.'],
+                            ['title' => 'Controle de qualidade', 'text' => 'Inspeções por etapa, com registro e correção antes de avançar.'],
+                            ['title' => 'Exigências do condomínio', 'text' => 'Documentação, horários, proteção de áreas comuns e regras internas cumpridas.'],
+                            ['title' => 'Responsabilidade técnica', 'text' => 'Engenheiro responsável e ART conforme o escopo contratado.'],
+                            ['title' => 'Entrega e pós-obra', 'text' => 'Vistoria final, lista de pendências, manual de uso e suporte conforme contrato.'],
+                        ],
+                    ],
                 ],
             ],
 
             // =================================================================
             'servicos' => [
-                'label' => 'Segmentos (Serviços)',
+                'label' => 'Expertise (segmentos)',
                 'url' => '/servicos',
-                'intro' => 'A lista de segmentos/serviços em si é editada em Serviços, no menu lateral.',
+                'intro' => 'A lista de segmentos em si é editada em Serviços, no menu lateral.',
                 'sections' => [
                     'seo' => ['label' => 'Google e redes sociais (SEO)', 'fields' => [
-                        'seo_title'       => $f('text', 'Título da aba / Google', 'Segmentos de atuação · Mafedo Engenharia'),
-                        'seo_description' => $f('textarea', 'Descrição no Google', 'Obras residenciais, corporativas e comerciais: construção, reforma e modernização de ambientes com a Mafedo Engenharia.'),
+                        'seo_title'       => $f('text', 'Título da aba / Google', 'Expertise | Mafedo Engenharia'),
+                        'seo_description' => $f('textarea', 'Descrição no Google', 'Obras residenciais, corporativas e comerciais de alto padrão em São Paulo, com planejamento, acompanhamento técnico e controle de cronograma.'),
                     ]],
                     'topo' => ['label' => 'Topo da página', 'fields' => [
-                        'head_eyebrow' => $f('text', 'Texto pequeno acima do título', 'Nossos segmentos de atuação'),
+                        'head_eyebrow' => $f('text', 'Texto pequeno acima do título', 'Nossa expertise'),
                         'head_title'   => $f('text', 'Título', 'Obras residenciais, corporativas e comerciais.'),
-                        'head_text'    => $f('textarea', 'Texto', 'Das reformas pontuais às intervenções de maior complexidade, com planejamento, acompanhamento técnico e respeito aos prazos.'),
+                        'head_text'    => $f('textarea', 'Texto', 'Intervenções de diferentes portes e níveis de complexidade, com planejamento, acompanhamento técnico e controle de cronograma.'),
                     ]],
-                    'processo' => ['label' => 'Como trabalhamos', 'fields' => [
-                        'steps_eyebrow' => $f('text', 'Texto pequeno acima do título', 'Como trabalhamos'),
-                        'steps_title'   => $f('text', 'Título', 'Uma gestão estruturada, do início ao fim.'),
-                        'steps_text'    => $f('textarea', 'Texto', 'Cada etapa é conduzida com planejamento, organização e foco na tranquilidade do cliente.'),
+                    'metodo' => ['label' => 'Chamada para o método', 'fields' => [
+                        'method_title' => $f('text', 'Título', 'Conheça como conduzimos cada obra.'),
+                        'method_btn'   => $f('text', 'Botão', 'Ver o Método Mafedo'),
                     ]],
-                    'processo_itens' => ['label' => 'Etapas (itens)', 'repeat' => 4, 'prefix' => 'step',
-                        'fields' => [
-                            'title' => $f('text', 'Título', '', 'Deixe vazio para esconder a etapa.'),
-                            'text'  => $f('textarea', 'Texto'),
-                        ],
-                        'defaults' => [
-                            ['title' => 'Entendimento', 'text' => 'Ouvimos o cliente, visitamos o local e definimos o escopo com clareza.'],
-                            ['title' => 'Planejamento', 'text' => 'Organizamos prazos, recursos, custos e responsabilidades de cada profissional.'],
-                            ['title' => 'Execução', 'text' => 'Equipe qualificada em obra, logística de materiais e acompanhamento técnico contínuo.'],
-                            ['title' => 'Entrega', 'text' => 'Finalizamos com qualidade nos acabamentos e respeito ao cronograma combinado.'],
-                        ],
-                    ],
                     'destaque' => ['label' => 'Bloco com imagem', 'fields' => [
                         'feature_image'   => $f('image', 'Imagem', $img . 'residencial-estar-01.jpg'),
-                        'feature_eyebrow' => $f('text', 'Texto pequeno acima do título', 'Expertise técnica'),
-                        'feature_title'   => $f('text', 'Título', 'Ambientes funcionais, valorizados e executados com excelência.'),
-                        'feature_text'    => $f('textarea', 'Texto', 'A Mafedo Engenharia reúne experiência e capacidade técnica para executar projetos residenciais, corporativos e comerciais, desde reformas pontuais até intervenções de maior complexidade.'),
-                        'feature_btn'     => $f('text', 'Botão', 'Ver projetos'),
+                        'feature_eyebrow' => $f('text', 'Texto pequeno acima do título', 'Rigor técnico na execução'),
+                        'feature_title'   => $f('text', 'Título', 'Projetos de arquitetura executados com precisão.'),
+                        'feature_text'    => $f('textarea', 'Texto', 'Compatibilização dos projetos, integração dos sistemas e atenção aos acabamentos em residências, escritórios e espaços comerciais.'),
+                        'feature_btn'     => $f('text', 'Botão', 'Explore nosso portfólio'),
                     ]],
                 ],
             ],
 
             // =================================================================
             'projetos' => [
-                'label' => 'Projetos',
+                'label' => 'Portfólio',
                 'url' => '/projetos',
-                'intro' => 'Os projetos em si (fotos, títulos, descrições) são editados em Projetos, no menu lateral.',
+                'intro' => 'As obras em si (fotos, ficha técnica, desafio) são editadas em Projetos, no menu lateral.',
                 'sections' => [
                     'seo' => ['label' => 'Google e redes sociais (SEO)', 'fields' => [
-                        'seo_title'       => $f('text', 'Título da aba / Google', 'Projetos · Mafedo Engenharia'),
-                        'seo_description' => $f('textarea', 'Descrição no Google', 'Portfólio de obras residenciais, corporativas e comerciais entregues pela Mafedo Engenharia.'),
+                        'seo_title'       => $f('text', 'Título da aba / Google', 'Portfólio | Mafedo Engenharia'),
+                        'seo_description' => $f('textarea', 'Descrição no Google', 'Obras residenciais, corporativas e comerciais de alto padrão executadas pela Mafedo Engenharia em São Paulo.'),
                     ]],
-                    'topo' => ['label' => 'Página de projetos', 'fields' => [
-                        'head_eyebrow' => $f('text', 'Texto pequeno acima do título', 'Portfólio'),
-                        'head_title'   => $f('text', 'Título', 'Obras e projetos da Mafedo.'),
-                        'head_text'    => $f('textarea', 'Texto', 'Uma seleção de obras residenciais, corporativas e comerciais entregues pela nossa equipe.'),
-                        'filter_all'   => $f('text', 'Filtro "Todos"', 'Todos'),
-                        'empty_text'   => $f('text', 'Mensagem quando não há projetos', 'Em breve, novos projetos serão publicados aqui.'),
+                    'topo' => ['label' => 'Página do portfólio', 'fields' => [
+                        'head_eyebrow' => $f('text', 'Texto pequeno acima do título', 'Obras realizadas'),
+                        'head_title'   => $f('text', 'Título', 'Portfólio.'),
+                        'head_text'    => $f('textarea', 'Texto', 'Obras residenciais, corporativas e comerciais executadas pela Mafedo, com o desafio técnico de cada uma.'),
+                        'filter_all'   => $f('text', 'Filtro "Todas"', 'Todas'),
+                        'empty_text'   => $f('text', 'Mensagem quando não há obras', 'Em breve, novas obras serão publicadas aqui.'),
                     ]],
-                    'detalhe' => ['label' => 'Página de cada projeto', 'fields' => [
-                        'about_title'    => $f('text', 'Título do texto', 'Sobre o projeto'),
-                        'features_title' => $f('text', 'Título das características', 'Características'),
-                        'gallery_eyebrow'=> $f('text', 'Texto pequeno da galeria', 'Galeria'),
-                        'gallery_title'  => $f('text', 'Título da galeria', 'Imagens do projeto'),
-                        'cta_title'      => $f('text', 'Chamada de contato', 'Quer um projeto como este?'),
-                        'cta_btn1'       => $f('text', 'Botão de contato', 'Fale com a Mafedo'),
-                        'cta_btn2'       => $f('text', 'Botão outros projetos', 'Ver outros projetos'),
-                        'related_title'  => $f('text', 'Título dos relacionados', 'Projetos relacionados'),
+                    'detalhe' => ['label' => 'Página de cada obra', 'fields' => [
+                        'spec_title'        => $f('text', 'Título da ficha técnica', 'Ficha técnica'),
+                        'label_name'        => $f('text', 'Rótulo "Nome da obra"', 'Nome da obra'),
+                        'label_segment'     => $f('text', 'Rótulo "Segmento"', 'Segmento'),
+                        'label_location'    => $f('text', 'Rótulo "Localização"', 'Localização'),
+                        'label_area'        => $f('text', 'Rótulo "Área"', 'Área de intervenção'),
+                        'label_scope'       => $f('text', 'Rótulo "Escopo"', 'Escopo'),
+                        'label_duration'    => $f('text', 'Rótulo "Prazo"', 'Prazo de execução'),
+                        'label_architect'   => $f('text', 'Rótulo "Arquitetura"', 'Arquitetura'),
+                        'label_execution'   => $f('text', 'Rótulo "Execução"', 'Execução'),
+                        'execution_value'   => $f('text', 'Valor de "Execução"', 'Mafedo Engenharia'),
+                        'about_title'       => $f('text', 'Título do texto', 'Sobre a obra'),
+                        'challenge_title'   => $f('text', 'Título do desafio', 'Desafio técnico'),
+                        'execution_title'   => $f('text', 'Título das particularidades', 'Particularidades da execução'),
+                        'contribution_title'=> $f('text', 'Título da contribuição', 'Contribuição da Mafedo'),
+                        'features_title'    => $f('text', 'Título das características', 'Características'),
+                        'gallery_eyebrow'   => $f('text', 'Texto pequeno da galeria', 'Detalhes'),
+                        'gallery_title'     => $f('text', 'Título da galeria', 'Execução e acabamentos.'),
+                        'cta_title'         => $f('text', 'Chamada de contato', 'Tem um projeto com desafios parecidos?'),
+                        'cta_btn1'          => $f('text', 'Botão de contato', 'Converse sobre sua obra'),
+                        'cta_btn2'          => $f('text', 'Botão outras obras', 'Explore nosso portfólio'),
+                        'related_title'     => $f('text', 'Título das relacionadas', 'Outras obras'),
                     ]],
-                    'servico' => ['label' => 'Página de cada segmento/serviço', 'fields' => [
-                        'service_eyebrow' => $f('text', 'Texto pequeno acima do título', 'Segmento'),
-                        'service_btn'     => $f('text', 'Botão', 'Solicitar orçamento'),
+                    'servico' => ['label' => 'Página de cada segmento', 'fields' => [
+                        'service_eyebrow' => $f('text', 'Texto pequeno acima do título', 'Expertise'),
+                        'service_btn'     => $f('text', 'Botão', 'Converse sobre sua obra'),
                         'service_others'  => $f('text', 'Título "outros"', 'Outros segmentos'),
                     ]],
                 ],
@@ -282,32 +447,40 @@ if (!function_exists('content_schema')) {
                 'intro' => 'Telefone, e-mail, endereço e horário ficam em Configurações > Geral. WhatsApp e Instagram ficam em Configurações.',
                 'sections' => [
                     'seo' => ['label' => 'Google e redes sociais (SEO)', 'fields' => [
-                        'seo_title'       => $f('text', 'Título da aba / Google', 'Contato · Mafedo Engenharia'),
-                        'seo_description' => $f('textarea', 'Descrição no Google', 'Fale com a Mafedo Engenharia pelo WhatsApp, Instagram, e-mail ou formulário. Solicite seu orçamento.'),
+                        'seo_title'       => $f('text', 'Título da aba / Google', 'Contato | Mafedo Engenharia'),
+                        'seo_description' => $f('textarea', 'Descrição no Google', 'Converse com a Mafedo Engenharia sobre a sua obra residencial, corporativa ou comercial em São Paulo, pelo formulário ou WhatsApp.'),
                     ]],
                     'topo' => ['label' => 'Topo da página', 'fields' => [
-                        'head_eyebrow' => $f('text', 'Texto pequeno acima do título', 'Fale com a Mafedo'),
-                        'head_title'   => $f('text', 'Título', 'Vamos conversar sobre o seu projeto.'),
-                        'head_text'    => $f('textarea', 'Texto', 'Preencha o formulário ou use um dos nossos canais de atendimento. Retornamos o mais breve possível.'),
+                        'head_eyebrow' => $f('text', 'Texto pequeno acima do título', 'Contato'),
+                        'head_title'   => $f('text', 'Título', 'Vamos conversar sobre sua obra?'),
+                        'head_text'    => $f('textarea', 'Texto', 'Conte-nos um pouco sobre o seu projeto para que nossa equipe possa compreender suas necessidades.'),
                     ]],
-                    'canais' => ['label' => 'Cards de contato', 'fields' => [
-                        'label_phone'    => $f('text', 'Rótulo do telefone', 'Telefone e WhatsApp'),
+                    'whatsapp' => ['label' => 'Atendimento direto pelo WhatsApp', 'fields' => [
+                        'wa_title'      => $f('text', 'Título', 'Prefere falar agora?'),
+                        'wa_text'       => $f('text', 'Texto', 'Fale direto com a nossa equipe pelo WhatsApp.'),
+                        'btn_whatsapp'  => $f('text', 'Botão WhatsApp', 'Conversar no WhatsApp'),
+                        'btn_instagram' => $f('text', 'Link Instagram', 'Instagram'),
+                    ]],
+                    'canais' => ['label' => 'Outros canais', 'fields' => [
+                        'label_phone'    => $f('text', 'Rótulo do telefone', 'Telefone'),
                         'label_email'    => $f('text', 'Rótulo do e-mail', 'E-mail'),
                         'label_address'  => $f('text', 'Rótulo do endereço', 'Endereço'),
                         'label_hours'    => $f('text', 'Rótulo do horário', 'Atendimento'),
-                        'btn_whatsapp'   => $f('text', 'Botão WhatsApp', 'WhatsApp'),
-                        'btn_instagram'  => $f('text', 'Botão Instagram', 'Instagram'),
                     ]],
-                    'formulario' => ['label' => 'Formulário', 'fields' => [
-                        'form_title'    => $f('text', 'Título do formulário', 'Envie uma mensagem'),
-                        'field_name'    => $f('text', 'Campo nome', 'Nome'),
-                        'field_email'   => $f('text', 'Campo e-mail', 'E-mail'),
-                        'field_phone'   => $f('text', 'Campo WhatsApp', 'WhatsApp'),
-                        'field_company' => $f('text', 'Campo empresa', 'Empresa'),
-                        'field_subject' => $f('text', 'Campo assunto', 'Assunto'),
-                        'field_message' => $f('text', 'Campo mensagem', 'Mensagem'),
-                        'form_button'   => $f('text', 'Botão de envio', 'Enviar mensagem'),
-                        'form_success'  => $f('text', 'Mensagem de sucesso', 'Mensagem enviada com sucesso! Em breve entraremos em contato.'),
+                    'formulario' => ['label' => 'Formulário', 'hint' => 'Obrigatórios: nome e WhatsApp. As opções de "Tipo de obra" e "Projeto de arquitetura" são fixas.', 'fields' => [
+                        'form_title'        => $f('text', 'Título do formulário', 'Conte-nos sobre o seu projeto'),
+                        'field_name'        => $f('text', 'Campo nome', 'Nome'),
+                        'field_phone'       => $f('text', 'Campo WhatsApp', 'WhatsApp'),
+                        'field_email'       => $f('text', 'Campo e-mail', 'E-mail'),
+                        'field_type'        => $f('text', 'Campo tipo de obra', 'Tipo de obra'),
+                        'field_location'    => $f('text', 'Campo localização e área', 'Localização e área aproximada'),
+                        'field_location_ph' => $f('text', 'Exemplo dentro do campo localização', 'ex.: Jardins, São Paulo, 180 m²'),
+                        'field_arch'        => $f('text', 'Campo projeto de arquitetura', 'Projeto de arquitetura'),
+                        'field_message'     => $f('text', 'Campo mensagem', 'Mensagem'),
+                        'field_message_ph'  => $f('text', 'Exemplo dentro do campo mensagem', 'Conte o que você pretende fazer e o prazo desejado.'),
+                        'form_button'       => $f('text', 'Botão de envio', 'Iniciar atendimento'),
+                        'form_note'         => $f('text', 'Observação abaixo do botão', 'Usamos seus dados apenas para retornar o contato.'),
+                        'form_success'      => $f('text', 'Mensagem de sucesso', 'Recebemos suas informações. Nossa equipe entrará em contato em breve.'),
                     ]],
                 ],
             ],
@@ -319,7 +492,7 @@ if (!function_exists('content_schema')) {
                 'sections' => [
                     'privacidade' => ['label' => 'Política de Privacidade', 'fields' => [
                         'privacy_title' => $f('text', 'Título', 'Política de Privacidade'),
-                        'privacy_body'  => $f('rich', 'Texto', "Esta Política de Privacidade descreve como a {empresa} coleta, utiliza e protege as informações fornecidas pelos usuários ao navegar neste site.\n\n## 1. Coleta de dados\nColetamos dados que você nos fornece voluntariamente, por exemplo, ao preencher o formulário de contato (nome, e-mail, WhatsApp, empresa e mensagem). Também podemos coletar dados de navegação por meio de cookies.\n\n## 2. Finalidade do uso\n- Responder a solicitações e mensagens enviadas pelo site;\n- Enviar informações sobre serviços e projetos, quando solicitado;\n- Melhorar a experiência de navegação e o desempenho do site.\n\n## 3. Cookies\nUtilizamos cookies para melhorar a navegação. Você pode gerenciar as preferências de cookies nas configurações do seu navegador.\n\n## 4. Armazenamento e segurança\nAdotamos medidas técnicas e organizacionais para proteger os dados contra acesso não autorizado, perda ou alteração indevida.\n\n## 5. Compartilhamento\nNão comercializamos dados pessoais. O compartilhamento ocorre apenas quando necessário para a prestação dos serviços ou por exigência legal.\n\n## 6. Direitos do titular\nNos termos da legislação aplicável (LGPD), você pode solicitar acesso, correção, exclusão ou portabilidade dos seus dados, bem como revogar consentimentos.\n\n## 7. Contato\nPara exercer seus direitos ou esclarecer dúvidas sobre esta política, entre em [contato](/contato) conosco.\n\n## 8. Atualizações\nEsta política pode ser atualizada periodicamente. Recomendamos a revisão regular desta página."),
+                        'privacy_body'  => $f('rich', 'Texto', "Esta Política de Privacidade descreve como a {empresa} coleta, utiliza e protege as informações fornecidas pelos usuários ao navegar neste site, nos termos da Lei Geral de Proteção de Dados (Lei nº 13.709/2018).\n\n## 1. Dados coletados\nColetamos os dados que você nos fornece voluntariamente no formulário de atendimento: nome, WhatsApp, e-mail, tipo de obra, localização e área aproximada, situação do projeto de arquitetura e mensagem. Também registramos o endereço IP e o navegador usados no envio, para segurança e prevenção de abuso.\n\n## 2. Finalidade do uso\n- Responder a solicitações e dar andamento ao atendimento solicitado;\n- Enviar informações sobre a obra ou o orçamento, quando solicitado;\n- Medir a audiência do site de forma agregada, apenas com o seu consentimento.\n\n## 3. Cookies e medição de audiência\nUtilizamos cookies essenciais para o funcionamento do site. Ferramentas de medição de audiência (como o Google Analytics) só são carregadas se você clicar em \"Aceitar\" no aviso de cookies. Para rever essa escolha, limpe os dados de navegação do site no seu navegador.\n\n## 4. Armazenamento e segurança\nAdotamos medidas técnicas e organizacionais para proteger os dados contra acesso não autorizado, perda ou alteração indevida. As mensagens ficam guardadas apenas pelo tempo necessário ao atendimento e às obrigações legais.\n\n## 5. Compartilhamento\nNão comercializamos dados pessoais. O compartilhamento ocorre apenas quando necessário para a prestação dos serviços ou por exigência legal.\n\n## 6. Direitos do titular\nVocê pode solicitar acesso, correção, exclusão ou portabilidade dos seus dados, bem como revogar consentimentos.\n\n## 7. Contato\nPara exercer seus direitos ou esclarecer dúvidas sobre esta política, entre em [contato](/contato) conosco.\n\n## 8. Atualizações\nEsta política pode ser atualizada periodicamente. Recomendamos a revisão regular desta página."),
                     ]],
                     'termos' => ['label' => 'Termos de Uso', 'fields' => [
                         'terms_title' => $f('text', 'Título', 'Termos de Uso'),
@@ -488,6 +661,54 @@ if (!function_exists('content_rich')) {
             $flushPara(); $flushList();
         }
         return $html;
+    }
+}
+
+if (!function_exists('webp_url')) {
+    /**
+     * URL da cópia WebP de uma imagem (mesmo nome, extensão .webp), se o
+     * arquivo existir. Vale para /assets/... e para uploads. Senão, ''.
+     */
+    function webp_url(?string $path): string
+    {
+        if ($path === null || $path === '' || !preg_match('/\.(jpe?g|png)$/i', $path) || str_contains($path, '..')) {
+            return '';
+        }
+        $webp = (string) preg_replace('/\.(jpe?g|png)$/i', '.webp', $path);
+        if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
+            return '';
+        }
+        $disk = str_starts_with($webp, '/')
+            ? dirname(__DIR__, 2) . '/public' . $webp
+            : rtrim((string) \App\Core\Config::get('uploads_path'), '/\\') . '/' . ltrim($webp, '/');
+        return is_file($disk) ? upload_url($webp) : '';
+    }
+}
+
+if (!function_exists('picture')) {
+    /**
+     * <picture> com WebP (quando existir) e o original como fallback.
+     * $attrs é HTML de atributos extras para a <img> (já confiável, vindo das views).
+     */
+    function picture(?string $path, string $alt = '', string $attrs = 'loading="lazy" decoding="async"'): string
+    {
+        $src = upload_url($path);
+        $webp = webp_url($path);
+        $img = '<img src="' . e($src) . '" alt="' . e($alt) . '" ' . $attrs . '>';
+        return $webp !== ''
+            ? '<picture><source srcset="' . e($webp) . '" type="image/webp">' . $img . '</picture>'
+            : $img;
+    }
+}
+
+if (!function_exists('media_or_placeholder')) {
+    /** Foto (picture) ou, se não houver, um espaço reservado discreto com legenda. */
+    function media_or_placeholder(?string $path, string $alt, string $placeholderLabel): string
+    {
+        if ($path !== null && trim($path) !== '') {
+            return picture($path, $alt);
+        }
+        return '<div class="ph" role="img" aria-label="' . e($placeholderLabel) . '"><span class="ph__ico">' . icon('projeto') . '</span><span class="ph__txt">' . e($placeholderLabel) . '</span></div>';
     }
 }
 

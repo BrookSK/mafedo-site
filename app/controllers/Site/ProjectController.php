@@ -62,8 +62,8 @@ final class ProjectController extends Controller
 
         $this->view('site/project-single', [
             'meta' => [
-                'title'       => ($project['seo_title'] ?: $project['title']) . ' · Mafedo Engenharia',
-                'description' => $project['seo_description'] ?: str_excerpt((string) $project['short_description'], 160),
+                'title'       => ($project['seo_title'] ?: $project['title']) . ' | Mafedo Engenharia',
+                'description' => $project['seo_description'] ?: str_excerpt((string) ($project['short_description'] ?: $project['challenge']), 160),
                 'og_type'     => 'article',
                 'og_image'    => $project['main_image'] ? upload_url($project['main_image']) : '',
                 'hero_header' => true,
@@ -72,7 +72,9 @@ final class ProjectController extends Controller
             'project'         => $project,
             'images'          => $images,
             'characteristics' => $characteristics,
-            'related'         => $model->related((int) $project['id'], $project['category'] ?? null, 3),
+            // Mesma categoria; se não houver, outras obras do portfólio.
+            'related'         => $model->related((int) $project['id'], $project['category'] ?? null, 3)
+                                 ?: $model->related((int) $project['id'], null, 3),
         ]);
     }
 }

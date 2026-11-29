@@ -10,6 +10,7 @@ $navItems = array_filter([
     '/sobre'    => c('geral.nav_about'),
     '/servicos' => c('geral.nav_services'),
     '/projetos' => c('geral.nav_projects'),
+    '/metodo'   => c('geral.nav_method'),
     '/contato'  => c('geral.nav_contact'),
 ], static fn ($label) => trim($label) !== '');
 $navCta = c('geral.nav_cta');

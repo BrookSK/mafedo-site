@@ -21,6 +21,7 @@ return function (Router $router): void {
     $router->get('/servicos/{slug}', 'Site\\ServiceController@show');
     $router->get('/projetos', 'Site\\ProjectController@index');
     $router->get('/projetos/{slug}', 'Site\\ProjectController@show');
+    $router->get('/metodo', 'Site\\PageController@method');
 
     $router->get('/contato', 'Site\\ContactController@index');
     $router->post('/contato', 'Site\\ContactController@submit');

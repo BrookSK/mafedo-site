@@ -23,6 +23,7 @@ final class SeoController extends Controller
         $add(url('/sobre'), '0.7');
         $add(url('/servicos'), '0.8', 'weekly');
         $add(url('/projetos'), '0.9', 'weekly');
+        $add(url('/metodo'), '0.7');
         $add(url('/contato'), '0.6');
         $add(url('/politica-de-privacidade'), '0.3', 'yearly');
         $add(url('/termos-de-uso'), '0.3', 'yearly');

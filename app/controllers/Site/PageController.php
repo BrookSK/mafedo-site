@@ -27,6 +27,16 @@ final class PageController extends Controller
         ]);
     }
 
+    public function method(): void
+    {
+        $this->view('site/method', [
+            'meta' => [
+                'title'       => c('metodo.seo_title') ?: 'Método Mafedo · ' . $this->company(),
+                'description' => c('metodo.seo_description'),
+            ],
+        ]);
+    }
+
     public function privacy(): void
     {
         $this->view('site/privacy', [

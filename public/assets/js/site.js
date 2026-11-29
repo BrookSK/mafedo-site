@@ -65,6 +65,8 @@
                 filters.forEach(function (x) { x.classList.remove('is-active'); });
                 f.classList.add('is-active');
                 var cat = f.getAttribute('data-filter');
+                // Com filtro ativo, a grade editorial vira uma grade regular (sem "buracos").
+                document.querySelectorAll('.works').forEach(function (w) { w.classList.toggle('is-filtered', cat !== 'all'); });
                 cards.forEach(function (c) {
                     var show = cat === 'all' || c.getAttribute('data-category') === cat;
                     c.style.display = show ? '' : 'none';
@@ -110,20 +112,40 @@
         });
     }
 
+    /* ---- Google Analytics: só com consentimento (LGPD) ---- */
+    var gaId = document.body.getAttribute('data-ga');
+    var loadAnalytics = function () {
+        if (!gaId || window.__mafedoGa) return;
+        window.__mafedoGa = true;
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(gaId);
+        document.head.appendChild(s);
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function () { window.dataLayer.push(arguments); };
+        window.gtag('js', new Date());
+        window.gtag('config', gaId, { anonymize_ip: true });
+    };
+
     /* ---- Cookie banner ---- */
     try {
         var KEY = 'mafedo_cookie_consent';
-        if (!localStorage.getItem(KEY)) {
+        var consent = localStorage.getItem(KEY);
+        if (consent === 'accepted') {
+            loadAnalytics();
+        } else if (!consent) {
             var banner = document.querySelector('.cookie');
             if (banner) {
                 banner.style.display = 'flex';
                 banner.querySelectorAll('[data-cookie]').forEach(function (btn) {
                     btn.addEventListener('click', function () {
-                        localStorage.setItem(KEY, btn.getAttribute('data-cookie'));
+                        var choice = btn.getAttribute('data-cookie');
+                        localStorage.setItem(KEY, choice);
                         banner.style.display = 'none';
+                        if (choice === 'accepted') loadAnalytics();
                     });
                 });
             }
         }
-    } catch (e) { /* localStorage indisponível: ignora */ }
+    } catch (e) { /* localStorage indisponível: sem medição */ }
 })();

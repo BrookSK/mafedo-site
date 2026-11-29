@@ -25,7 +25,7 @@ $image = c('geral.numbers_image');
         </div>
         <?php if ($image !== ''): ?>
             <figure class="numbers-split__media reveal" data-delay="1">
-                <img src="<?= e(upload_url($image)) ?>" alt="<?= e(c('geral.numbers_title')) ?>" loading="lazy">
+                <?= picture($image, c('geral.numbers_title')) ?>
             </figure>
         <?php endif; ?>
     </div>

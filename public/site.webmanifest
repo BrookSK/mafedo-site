@@ -1,12 +1,13 @@
 {
   "name": "Mafedo Engenharia",
   "short_name": "Mafedo",
-  "description": "Engenharia com rigor técnico, segurança e capacidade de execução.",
+  "description": "Engenharia e execução de obras de alto padrão em São Paulo.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#01071F",
-  "theme_color": "#01071F",
+  "background_color": "#102438",
+  "theme_color": "#102438",
   "icons": [
-    { "src": "/assets/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+    { "src": "/assets/images/brand/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/assets/images/brand/icon-512.png", "sizes": "512x512", "type": "image/png" }
   ]
 }

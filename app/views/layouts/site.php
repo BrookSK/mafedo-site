@@ -10,7 +10,7 @@ $metaDesc = $meta['description'] ?? (string) Setting::get('seo_meta_description'
 $canonical = $meta['canonical'] ?? (base_url() . ($_SERVER['REQUEST_URI'] ?? '/'));
 $canonical = strtok($canonical, '?'); // remove querystring do canonical
 $ogImageSetting = (string) Setting::get('seo_og_image', '');
-$ogImage = $meta['og_image'] ?? ($ogImageSetting !== '' ? $ogImageSetting : asset('images/brand/logo-azul.png'));
+$ogImage = ($meta['og_image'] ?? '') ?: ($ogImageSetting !== '' ? upload_url($ogImageSetting) : asset('images/brand/og-mafedo.jpg'));
 $ogType = $meta['og_type'] ?? 'website';
 $ga = (string) Setting::get('seo_google_analytics', '');
 $searchConsole = (string) Setting::get('seo_search_console', '');
@@ -25,7 +25,7 @@ $heroHeader = !empty($meta['hero_header']);
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#01071F">
+    <meta name="theme-color" content="#102438">
     <title><?= e($pageTitle) ?></title>
     <?php if ($metaDesc !== ''): ?><meta name="description" content="<?= e($metaDesc) ?>"><?php endif; ?>
     <meta name="robots" content="<?= e($robots) ?>">
@@ -48,15 +48,20 @@ $heroHeader = !empty($meta['hero_header']);
     <meta name="twitter:description" content="<?= e($metaDesc) ?>">
     <?php if ($ogImage !== ''): ?><meta name="twitter:image" content="<?= e($ogImage) ?>"><?php endif; ?>
 
-    <link rel="icon" href="<?= e(Setting::get('company_favicon') ? upload_url((string) Setting::get('company_favicon')) : asset('favicon.svg')) ?>">
-    <link rel="apple-touch-icon" href="<?= e(asset('favicon.svg')) ?>">
+    <?php if (Setting::get('company_favicon')): ?>
+        <link rel="icon" href="<?= e(upload_url((string) Setting::get('company_favicon'))) ?>">
+    <?php else: ?>
+        <!-- Símbolo oficial da marca (recortado da logo) -->
+        <link rel="icon" type="image/png" sizes="32x32" href="<?= e(asset('images/brand/favicon-32.png')) ?>">
+        <link rel="icon" type="image/png" sizes="48x48" href="<?= e(asset('images/brand/favicon-48.png')) ?>">
+    <?php endif; ?>
+    <link rel="apple-touch-icon" sizes="180x180" href="<?= e(asset('images/brand/apple-touch-icon.png')) ?>">
     <link rel="manifest" href="<?= e(base_url()) ?>/site.webmanifest">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="dns-prefetch" href="https://fonts.gstatic.com">
-    <!-- Quicksand: mesma família tipográfica da logo Mafedo (identidade visual) -->
-    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Manrope (texto e títulos) + Cormorant Garamond (títulos pontuais), conforme a revisão do cliente -->
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="preload" as="style" href="<?= e(asset('css/site.css')) ?>">
     <link rel="stylesheet" href="<?= e(asset('css/site.css')) ?>">
 
@@ -64,12 +69,9 @@ $heroHeader = !empty($meta['hero_header']);
         <script type="application/ld+json"><?= json_encode($structured, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
     <?php endif; ?>
 
-    <?php if ($ga !== ''): ?>
-        <script async src="https://www.googletagmanager.com/gtag/js?id=<?= e($ga) ?>"></script>
-        <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','<?= e($ga) ?>');</script>
-    <?php endif; ?>
+    <?php // LGPD: o Google Analytics só é carregado pelo site.js depois que o visitante clica em "Aceitar" no aviso de cookies. ?>
 </head>
-<body class="<?= $heroHeader ? 'has-hero' : 'no-hero' ?>">
+<body class="<?= $heroHeader ? 'has-hero' : 'no-hero' ?>"<?= $ga !== '' ? ' data-ga="' . e($ga) . '"' : '' ?>>
     <?php $this->partial('site/partials/header'); ?>
 
     <main id="conteudo">

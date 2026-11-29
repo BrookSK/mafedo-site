@@ -15,24 +15,36 @@ $hasErr = static fn (string $k) => isset($errors[$k]) ? ' field--error' : '';
             <div class="card__head">Informações principais</div>
             <div class="card__body form-grid cols-2">
                 <div class="field span-2<?= $hasErr('title') ?>">
-                    <label for="title">Título *</label>
-                    <input class="input" id="title" name="title" value="<?= $val('title') ?>" required>
+                    <label for="title">Nome da obra *</label>
+                    <input class="input" id="title" name="title" value="<?= $val('title') ?>" required placeholder="ex: Apartamento | Jardins, Escritório | Faria Lima, Residência | Alphaville">
+                    <span class="hint">Padrão sugerido: tipo do imóvel | bairro, região ou cidade.</span>
                     <?= $err('title') ?>
                 </div>
+                <?php
+                $segments = ['Residencial', 'Corporativo', 'Comercial'];
+                $currentCat = $isEdit ? (string) ($project['category'] ?? '') : old('category', '');
+                if ($currentCat !== '' && !in_array($currentCat, $segments, true)) { $segments[] = $currentCat; }
+                ?>
                 <div class="field">
-                    <label for="category">Categoria</label>
-                    <input class="input" id="category" name="category" value="<?= $val('category') ?>" placeholder="ex: Residencial, Industrial">
+                    <label for="category">Segmento</label>
+                    <select class="input" id="category" name="category">
+                        <option value="">Selecione</option>
+                        <?php foreach ($segments as $sg): ?>
+                            <option value="<?= e($sg) ?>" <?= $currentCat === $sg ? 'selected' : '' ?>><?= e($sg) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                    <span class="hint">Usado nos filtros do portfólio.</span>
                 </div>
                 <div class="field">
                     <label for="location">Localização</label>
-                    <input class="input" id="location" name="location" value="<?= $val('location') ?>" placeholder="ex: São Paulo, SP">
+                    <input class="input" id="location" name="location" value="<?= $val('location') ?>" placeholder="ex: Jardins, São Paulo">
                 </div>
                 <div class="field">
                     <label for="year">Ano</label>
                     <input class="input" id="year" name="year" value="<?= $val('year') ?>" placeholder="ex: 2025">
                 </div>
                 <div class="field">
-                    <label for="segment">Área / Segmento</label>
+                    <label for="segment">Tipo de ambiente (opcional, uso interno)</label>
                     <input class="input" id="segment" name="segment" value="<?= $val('segment') ?>">
                 </div>
                 <div class="field">
@@ -54,7 +66,47 @@ $hasErr = static fn (string $k) => isset($errors[$k]) ? ' field--error' : '';
                 <div class="field span-2">
                     <label for="characteristics">Características (uma por linha)</label>
                     <textarea class="textarea" id="characteristics" name="characteristics" rows="5" placeholder="Área construída: 1.200 m²&#10;Prazo: 10 meses"><?= $val('characteristics') ?></textarea>
-                    <span class="hint">Cada linha vira um item na página do projeto.</span>
+                    <span class="hint">Opcional. Cada linha vira um item na página do projeto.</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" style="grid-column: span 2">
+            <div class="card__head">Ficha técnica e desafio da obra</div>
+            <div class="card__body form-grid cols-2">
+                <div class="field">
+                    <label for="area">Área de intervenção</label>
+                    <input class="input" id="area" name="area" value="<?= $val('area') ?>" placeholder="ex: 220 m²">
+                </div>
+                <div class="field">
+                    <label for="duration">Prazo de execução</label>
+                    <input class="input" id="duration" name="duration" value="<?= $val('duration') ?>" placeholder="ex: 5 meses">
+                </div>
+                <div class="field span-2">
+                    <label for="scope">Escopo</label>
+                    <input class="input" id="scope" name="scope" value="<?= $val('scope') ?>" maxlength="255" placeholder="ex: Reforma completa com integração de ambientes">
+                </div>
+                <div class="field span-2">
+                    <label for="architect">Arquitetura (escritório parceiro)</label>
+                    <input class="input" id="architect" name="architect" value="<?= $val('architect') ?>" placeholder="ex: Studio Nome Arquitetura">
+                    <span class="hint">A linha "Execução: Mafedo Engenharia" aparece automaticamente.</span>
+                </div>
+                <div class="field span-2">
+                    <label for="challenge_title">Desafio técnico (frase curta)</label>
+                    <input class="input" id="challenge_title" name="challenge_title" value="<?= $val('challenge_title') ?>" maxlength="180" placeholder="ex: Compatibilização de elétrica, hidráulica e níveis">
+                    <span class="hint">Aparece junto da foto no portfólio e na página inicial.</span>
+                </div>
+                <div class="field span-2">
+                    <label for="challenge">Desafio técnico (texto)</label>
+                    <textarea class="textarea" id="challenge" name="challenge" rows="3"><?= $val('challenge') ?></textarea>
+                </div>
+                <div class="field span-2">
+                    <label for="execution_notes">Particularidades da execução</label>
+                    <textarea class="textarea" id="execution_notes" name="execution_notes" rows="3"><?= $val('execution_notes') ?></textarea>
+                </div>
+                <div class="field span-2">
+                    <label for="contribution">Contribuição da Mafedo</label>
+                    <textarea class="textarea" id="contribution" name="contribution" rows="3"><?= $val('contribution') ?></textarea>
                 </div>
             </div>
         </div>
@@ -113,6 +165,7 @@ $hasErr = static fn (string $k) => isset($errors[$k]) ? ' field--error' : '';
                 <?= csrf_field() ?>
                 <div class="field">
                     <label for="gallery">Adicionar imagens (múltiplas)</label>
+                    <span class="hint">Inclua fotos de detalhe dos acabamentos: elas aparecem na seção "Detalhes da execução".</span>
                     <input class="input" type="file" id="gallery" name="gallery[]" accept="image/*" multiple>
                 </div>
                 <div><button class="btn btn--dark" type="submit">Enviar imagens</button></div>

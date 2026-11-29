@@ -1,8 +1,8 @@
-<section class="section" style="padding-top: calc(var(--header-h) + 70px)">
+<section class="section page-top">
     <div class="container split">
         <div class="split__content reveal">
             <?php if (c('projetos.service_eyebrow') !== ''): ?><p class="eyebrow"><?= e(c('projetos.service_eyebrow')) ?></p><?php endif; ?>
-            <h1><?= e($service['title']) ?></h1>
+            <h1 class="display"><?= e($service['title']) ?></h1>
             <?php if (!empty($service['short_description'])): ?>
                 <p class="lead"><?= e($service['short_description']) ?></p>
             <?php endif; ?>
@@ -10,17 +10,16 @@
                 <div class="muted"><?= content_paragraphs((string) $service['description']) ?></div>
             <?php endif; ?>
             <div class="btn-group" style="margin-top:28px">
+                <a class="btn btn--dark" href="<?= e(url('/contato')) ?>"><?= e(c('projetos.service_btn')) ?></a>
                 <?php if (whatsapp_link() !== ''): ?>
-                    <a class="btn" href="<?= e(whatsapp_link()) ?>" target="_blank" rel="noopener"><?= icon('whatsapp') ?> <?= e(c('projetos.service_btn')) ?></a>
-                <?php else: ?>
-                    <a class="btn" href="<?= e(url('/contato')) ?>"><?= e(c('projetos.service_btn')) ?> <span class="arrow">→</span></a>
+                    <a class="btn btn--ghost-dark" href="<?= e(whatsapp_link()) ?>" target="_blank" rel="noopener"><?= icon('whatsapp') ?> WhatsApp</a>
                 <?php endif; ?>
             </div>
         </div>
         <?php if (!empty($service['image'])): ?>
-        <div class="split__media reveal" data-delay="1">
-            <img src="<?= e(upload_url($service['image'])) ?>" alt="<?= e($service['title']) ?>" loading="lazy">
-        </div>
+        <figure class="split__media reveal" data-delay="1">
+            <?= picture($service['image'], (string) $service['title']) ?>
+        </figure>
         <?php endif; ?>
     </div>
 </section>

@@ -13,6 +13,9 @@ final class Project extends BaseModel
         'title', 'slug', 'short_description', 'description', 'main_image',
         'category', 'location', 'year', 'client', 'segment', 'characteristics',
         'featured', 'sort_order', 'status', 'seo_title', 'seo_description',
+        // Ficha técnica (migration 020)
+        'area', 'scope', 'duration', 'architect',
+        'challenge_title', 'challenge', 'execution_notes', 'contribution',
         'created_at', 'updated_at',
     ];
 

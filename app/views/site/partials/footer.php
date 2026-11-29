@@ -29,9 +29,12 @@ foreach ($footerServices as $s) {
 $institutional = array_filter([
     '/'         => c('geral.nav_home'),
     '/sobre'    => c('geral.nav_about'),
+    '/servicos' => c('geral.nav_services'),
     '/projetos' => c('geral.nav_projects'),
+    '/metodo'   => c('geral.nav_method'),
     '/contato'  => c('geral.nav_contact'),
 ], static fn ($l) => trim($l) !== '');
+$crea = c('geral.crea');
 ?>
 <footer class="site-footer">
     <div class="container">
@@ -41,6 +44,7 @@ $institutional = array_filter([
                     <img src="<?= e(upload_url($logo)) ?>" alt="<?= e($companyName) ?>" class="brand__img">
                 </a>
                 <?php if (c('geral.footer_text') !== ''): ?><p class="footer-desc"><?= nl2br(e(c('geral.footer_text'))) ?></p><?php endif; ?>
+                <?php if (c('geral.tagline') !== ''): ?><p class="footer-tagline"><?= e(c('geral.tagline')) ?></p><?php endif; ?>
                 <div class="socials">
                     <?php
                     $anySocial = false;
@@ -89,13 +93,15 @@ $institutional = array_filter([
         </div>
 
         <div class="footer-bottom">
-            <span>&copy; <?= date('Y') ?> <?= e($companyName) ?>. <?= e(c('geral.footer_rights')) ?></span>
+            <span>&copy; <?= date('Y') ?> <?= e($companyName) ?>. <?= e(c('geral.footer_rights')) ?><?php if ($crea !== ''): ?> &nbsp;·&nbsp; <?= e($crea) ?><?php endif; ?></span>
             <span>
                 <a href="<?= e(url('/politica-de-privacidade')) ?>"><?= e(c('legal.privacy_title')) ?></a>
                 &nbsp;·&nbsp;
                 <a href="<?= e(url('/termos-de-uso')) ?>"><?= e(c('legal.terms_title')) ?></a>
+                <?php if (c('geral.footer_admin') !== ''): ?>
                 &nbsp;·&nbsp;
-                <a class="footer-restrita" href="<?= e(url('/admin')) ?>">Área Restrita</a>
+                <a class="footer-restrita" href="<?= e(url('/admin')) ?>" rel="nofollow"><?= e(c('geral.footer_admin')) ?></a>
+                <?php endif; ?>
             </span>
         </div>
     </div>

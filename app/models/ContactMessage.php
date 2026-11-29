@@ -12,6 +12,8 @@ final class ContactMessage extends BaseModel
     protected array $fillable = [
         'name', 'email', 'phone', 'company', 'subject', 'message',
         'status', 'ip_address', 'user_agent', 'email_sent', 'created_at',
+        // Novo formulário de atendimento (migration 020)
+        'work_type', 'location_area', 'architecture_project',
     ];
 
     public const STATUS_UNREAD = 0;
