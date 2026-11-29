@@ -55,7 +55,7 @@ $teamPhotos = content_items('sobre', 'equipe_fotos');
         <div class="people">
             <?php foreach ($founders as $i => $p): ?>
                 <article class="person reveal" data-delay="<?= $i % 3 ?>">
-                    <div class="person__photo"><?= media_or_placeholder($p['photo'], $p['name'], 'Foto a enviar') ?></div>
+                    <div class="person__photo"><?= person_photo($p['photo'], $p['name']) ?></div>
                     <h3><?= e($p['name']) ?></h3>
                     <?php if ($p['role'] !== ''): ?><p class="person__role"><?= e($p['role']) ?></p><?php endif; ?>
                     <?php if ($p['text'] !== ''): ?><p class="muted"><?= e($p['text']) ?></p><?php endif; ?>
@@ -80,7 +80,7 @@ $teamPhotos = content_items('sobre', 'equipe_fotos');
         <div class="team-photos team-photos--<?= count($teamPhotos) ?>">
             <?php foreach ($teamPhotos as $i => $tp): ?>
                 <figure class="team-photo reveal" data-delay="<?= $i % 3 ?>">
-                    <?= media_or_placeholder($tp['image'], $tp['caption'], 'Foto a enviar') ?>
+                    <?= media_or_placeholder($tp['image'], $tp['caption']) ?>
                     <figcaption><?= e($tp['caption']) ?></figcaption>
                 </figure>
             <?php endforeach; ?>

@@ -2,8 +2,8 @@
    Mafedo Engenharia, frontend institucional
    Paleta (revisão do cliente, nov/2026): azul-marinho #102438 e #263F54,
    off-white #F5F3EF, branco #FFFFFF e cobre #C77839 apenas em detalhes.
-   Tipografia: Manrope (texto e títulos) + Cormorant Garamond (títulos
-   pontuais, classe .display).
+   Tipografia: fonte única Quicksand, a mesma família da logo (títulos,
+   textos, números e botões).
    Obs.: a variável --orange foi mantida por compatibilidade e carrega o cobre.
    ========================================================================== */
 
@@ -23,9 +23,9 @@
     --maxw: 1240px;
     --gutter: clamp(20px, 5vw, 64px);
 
-    --font-head: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-    --font-body: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-    --font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+    --font-head: "Quicksand", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    --font-body: "Quicksand", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    --font-display: var(--font-head);
 
     --header-h: 84px;
     --ease: cubic-bezier(.22, .61, .36, 1);
@@ -1285,4 +1285,77 @@ h2.display { font-size: clamp(2.2rem, 4.4vw, 3.5rem); max-width: 20ch; }
     .link-band .btn { width: 100%; }
     .partners__list { gap: 12px 28px; }
     .gallery { grid-template-columns: 1fr; }
+}
+
+
+/* ==========================================================================
+   AJUSTES (2ª rodada): fonte única da logo, portfólio em grade regular,
+   abertura mais legível e mockups no lugar de espaços vazios.
+   ========================================================================== */
+
+/* ---- Fonte única (Quicksand), sem itálicos nem serifas ---- */
+body { font-weight: 500; }
+.display { font-family: var(--font-head); font-weight: 600; letter-spacing: -.02em; line-height: 1.1; }
+h1.display { font-size: clamp(2.3rem, 5.2vw, 4.1rem); }
+h2.display { font-size: clamp(1.9rem, 3.8vw, 3rem); }
+.hero__signature, .footer-tagline {
+    font-family: var(--font-head); font-style: normal; font-weight: 600;
+    font-size: .82rem; letter-spacing: .16em; text-transform: uppercase;
+}
+.hero__signature { color: rgba(255,255,255,.85); }
+.testimonial::before { font-family: var(--font-head); font-weight: 700; font-size: 3rem; }
+.testimonial blockquote { font-family: var(--font-head); font-size: 1.06rem; font-weight: 500; line-height: 1.65; }
+.partners__list li span { font-family: var(--font-head); font-size: 1rem; font-weight: 600; letter-spacing: .01em; }
+.timeline__period { font-family: var(--font-head); font-weight: 700; font-size: 1.35rem; }
+.mvv__k { font-family: var(--font-head); font-weight: 600; font-size: 1.25rem; }
+.number__value { font-family: var(--font-head); font-weight: 600; letter-spacing: -.02em; font-size: clamp(2.4rem, 3.6vw, 3.2rem); }
+.btn { font-family: var(--font-head); font-weight: 700; }
+
+/* ---- Abertura: véu mais escuro atrás do texto (foto clara) ---- */
+.hero__overlay {
+    background:
+        linear-gradient(90deg, rgba(16,36,56,.92) 0%, rgba(16,36,56,.78) 38%, rgba(16,36,56,.45) 70%, rgba(16,36,56,.3) 100%),
+        linear-gradient(180deg, rgba(16,36,56,.35) 0%, rgba(16,36,56,0) 30%, rgba(16,36,56,.55) 100%);
+}
+.hero h1, .hero .lead, .hero .eyebrow, .hero__signature { text-shadow: 0 2px 18px rgba(8,20,32,.45); }
+.hero .lead { color: #e6ebf0; }
+.detail-hero__overlay { background: linear-gradient(180deg, rgba(16,36,56,.4), rgba(16,36,56,.88)); }
+
+/* ---- Portfólio: grade regular, fotos do mesmo tamanho ---- */
+.works { grid-template-columns: repeat(3, 1fr); gap: 52px 28px; }
+.works .work:nth-child(n) { grid-column: auto; margin-top: 0; }
+.works .work:nth-child(n) .work__media { aspect-ratio: 4 / 5; }
+.works--page, .works.is-filtered { grid-template-columns: repeat(2, 1fr); gap: 60px 32px; }
+.works--page .work:nth-child(n) .work__media, .works.is-filtered .work:nth-child(n) .work__media { aspect-ratio: 3 / 2; }
+.works--related { grid-template-columns: repeat(3, 1fr); }
+.works--related .work:nth-child(n) .work__media { aspect-ratio: 4 / 3; }
+.work__media { position: relative; }
+.work__media::after {
+    content: "Ver obra  →"; position: absolute; left: 0; right: 0; bottom: 0; padding: 16px 20px;
+    font-size: .72rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: #fff;
+    background: linear-gradient(180deg, transparent, rgba(16,36,56,.75));
+    opacity: 0; transform: translateY(8px); transition: opacity .4s var(--ease), transform .4s var(--ease);
+}
+.work:hover .work__media::after { opacity: 1; transform: none; }
+
+/* ---- Sem foto: bloco neutro com o símbolo da marca / iniciais ---- */
+.ph { min-height: 0; background: linear-gradient(160deg, var(--navy-2), var(--navy)); }
+.ph__mark { width: 64px; height: 64px; opacity: .55; }
+.monogram {
+    width: 100%; height: 100%; display: grid; place-items: center;
+    background: linear-gradient(160deg, var(--navy-2), var(--navy));
+}
+.monogram span { font-size: clamp(3rem, 6vw, 4.4rem); font-weight: 600; letter-spacing: .04em; color: #fff; }
+.person__photo { position: relative; }
+.person__photo::after { content: ""; position: absolute; left: 24px; right: 24px; bottom: 24px; height: 1px; background: var(--orange-2); opacity: .7; }
+.person__photo:has(picture)::after, .person__photo:has(img)::after { display: none; }
+
+@media (max-width: 980px) {
+    .works { grid-template-columns: repeat(2, 1fr); }
+    .works--related { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 760px) {
+    .works, .works--page, .works.is-filtered, .works--related { grid-template-columns: 1fr; gap: 44px; }
+    .works .work:nth-child(n) .work__media { aspect-ratio: 4 / 3; }
+    .work__media::after { display: none; }
 }

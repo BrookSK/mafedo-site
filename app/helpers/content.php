@@ -20,8 +20,9 @@ use App\Models\Setting;
  * o primeiro campo vazio não aparece no site, então dá para "apagar" um item
  * só limpando o primeiro campo no painel.
  *
- * Revisão do PDF do cliente (nov/2026): textos entre colchetes [assim] e os
- * nomes "Nome do ..." são PROVISÓRIOS, à espera do conteúdo real do cliente.
+ * Revisão do PDF do cliente (nov/2026): depoimentos, escritórios parceiros,
+ * história, marcos, cargos dos sócios e fotos de equipe/método são MOCKUP,
+ * à espera do conteúdo real do cliente (marcados com "mockup" abaixo).
  */
 
 if (!function_exists('content_schema')) {
@@ -81,19 +82,19 @@ if (!function_exists('content_schema')) {
                         'method_btn'     => $f('text', 'Botão (página inicial)', 'Conheça o Método Mafedo'),
                     ]],
                     'metodo_itens' => ['label' => 'Etapas do método (itens)', 'repeat' => 6, 'prefix' => 'step',
-                        'hint' => 'As fotos aparecem na página Método Mafedo. Use fotos internas reais: planejamento, equipe em obra, suprimentos, inspeções, reuniões e entrega.',
+                        'hint' => 'As fotos aparecem na página Método Mafedo. As atuais são ilustrativas (mockup): troque por fotos internas reais de planejamento, equipe em obra, suprimentos, inspeções, reuniões e entrega.',
                         'fields' => [
                             'title' => $f('text', 'Título', '', 'Deixe vazio para esconder a etapa.'),
                             'text'  => $f('textarea', 'Texto'),
                             'image' => $f('image', 'Foto da etapa (opcional)'),
                         ],
                         'defaults' => [
-                            ['title' => 'Planejamento e viabilidade', 'text' => 'Análise de escopo, projetos, orçamento, interferências e cronograma antes do início da execução.'],
-                            ['title' => 'Gestão técnica da execução', 'text' => 'Acompanhamento das equipes, controle dos serviços, compatibilização e resolução de interferências.'],
-                            ['title' => 'Gestão de suprimentos', 'text' => 'Integração entre compras, fornecedores, materiais e necessidades do cronograma.'],
-                            ['title' => 'Controle da qualidade', 'text' => 'Inspeções, procedimentos executivos, registros e acompanhamento dos padrões de acabamento.'],
-                            ['title' => 'Transparência e comunicação', 'text' => 'Informações sobre evolução da obra, custos, prazos e decisões necessárias ao longo da execução.'],
-                            ['title' => 'Entrega e pós-obra', 'text' => 'Vistorias finais, tratamento de pendências, orientações de manutenção e suporte conforme contrato.'],
+                            ['title' => 'Planejamento e viabilidade', 'text' => 'Análise de escopo, projetos, orçamento, interferências e cronograma antes do início da execução.', 'image' => '/assets/images/site/about-approach.jpg'],
+                            ['title' => 'Gestão técnica da execução', 'text' => 'Acompanhamento das equipes, controle dos serviços, compatibilização e resolução de interferências.', 'image' => '/assets/images/site/home-intro.jpg'],
+                            ['title' => 'Gestão de suprimentos', 'text' => 'Integração entre compras, fornecedores, materiais e necessidades do cronograma.', 'image' => '/assets/images/projetos/logistica.jpg'],
+                            ['title' => 'Controle da qualidade', 'text' => 'Inspeções, procedimentos executivos, registros e acompanhamento dos padrões de acabamento.', 'image' => '/assets/images/site/services-segments.jpg'],
+                            ['title' => 'Transparência e comunicação', 'text' => 'Informações sobre evolução da obra, custos, prazos e decisões necessárias ao longo da execução.', 'image' => $img . 'corporativo-escritorio.jpg'],
+                            ['title' => 'Entrega e pós-obra', 'text' => 'Vistorias finais, tratamento de pendências, orientações de manutenção e suporte conforme contrato.', 'image' => $img . 'residencial-living-02.jpg'],
                         ],
                     ],
                     'diferenciais' => ['label' => 'O padrão Mafedo', 'hint' => 'Aparece na página Sobre nós.', 'fields' => [
@@ -138,8 +139,8 @@ if (!function_exists('content_schema')) {
                     'credenciais' => ['label' => 'Responsabilidade técnica e certificações', 'hint' => 'Aparece na página Método Mafedo e no rodapé (só o registro).', 'fields' => [
                         'cred_title'     => $f('text', 'Título', 'Responsabilidade técnica'),
                         'cred_text'      => $f('textarea', 'Texto', 'As obras são conduzidas por engenheiro responsável, com Anotação de Responsabilidade Técnica (ART) conforme o escopo contratado.', $mock),
-                        'crea'           => $f('text', 'Registro no CREA', 'CREA-SP nº [a informar]', 'Ex.: CREA-SP nº 0000000000. Deixe vazio para esconder.'),
-                        'certifications' => $f('textarea', 'Certificações e associações', '[Certificações, associações e seguros a informar]', 'Uma por linha. Deixe vazio para esconder.'),
+                        'crea'           => $f('text', 'Registro no CREA', '', 'Ex.: CREA-SP nº 0000000000. Vazio = não aparece. Preencha só com o número real.'),
+                        'certifications' => $f('textarea', 'Certificações e associações', '', 'Uma por linha. Vazio = não aparece. Preencha só com dados reais.'),
                     ]],
                     'cta' => ['label' => 'Faixa de contato (fim das páginas)', 'fields' => [
                         'cta_eyebrow'  => $f('text', 'Texto pequeno acima do título', 'Atendimento'),
@@ -223,11 +224,11 @@ if (!function_exists('content_schema')) {
                             'name' => $f('text', 'Nome do escritório'),
                             'logo' => $f('image', 'Logo (opcional)'),
                         ],
-                        'defaults' => [
-                            ['name' => 'Escritório parceiro 01'],
-                            ['name' => 'Escritório parceiro 02'],
-                            ['name' => 'Escritório parceiro 03'],
-                            ['name' => 'Escritório parceiro 04'],
+                        'defaults' => [ // mockup: nomes fictícios
+                            ['name' => 'Atelier Paralelo Arquitetura'],
+                            ['name' => 'Studio Traço Arquitetos'],
+                            ['name' => 'Casa Linha Interiores'],
+                            ['name' => 'Oficina Nove Arquitetura'],
                         ],
                     ],
                     'depoimentos' => ['label' => 'Depoimentos', 'fields' => [
@@ -241,13 +242,13 @@ if (!function_exists('content_schema')) {
                             'name'  => $f('text', 'Nome'),
                             'role'  => $f('text', 'Identificação', '', 'Ex.: Cliente | Apartamento | Jardins ou Arquiteta | Nome do escritório'),
                         ],
-                        'defaults' => [
-                            ['quote' => '[Depoimento de cliente residencial a ser enviado pela Mafedo: relato sobre o acompanhamento da obra, a comunicação com a equipe e o resultado entregue.]',
-                             'name' => 'Nome do cliente', 'role' => 'Cliente | Apartamento | Jardins'],
-                            ['quote' => '[Depoimento de arquiteto ou designer parceiro a ser enviado pela Mafedo: relato sobre a execução do projeto e o respeito aos detalhes.]',
-                             'name' => 'Nome do arquiteto', 'role' => 'Arquitetura | Escritório parceiro'],
-                            ['quote' => '[Depoimento de cliente corporativo a ser enviado pela Mafedo: relato sobre prazo, organização e convivência da obra com a rotina da empresa.]',
-                             'name' => 'Nome do responsável', 'role' => 'Cliente | Escritório | Faria Lima'],
+                        'defaults' => [ // mockup: depoimentos e nomes fictícios
+                            ['quote' => 'Recebíamos fotos e um resumo da obra toda semana. Mesmo sem ir ao apartamento, sabíamos exatamente em que etapa estávamos e o que precisava ser decidido.',
+                             'name' => 'Marina A.', 'role' => 'Cliente | Apartamento | Jardins'],
+                            ['quote' => 'A equipe estudou o projeto antes de começar e trouxe as interferências para a mesa logo no início. O detalhamento da marcenaria foi executado exatamente como desenhamos.',
+                             'name' => 'Rafael M.', 'role' => 'Arquiteto | Atelier Paralelo Arquitetura'],
+                            ['quote' => 'A obra precisava terminar antes da mudança da equipe e terminou. O cronograma foi acompanhado de perto e as reuniões semanais deixaram tudo previsível.',
+                             'name' => 'Carla T.', 'role' => 'Gerente administrativa | Escritório | Faria Lima'],
                         ],
                     ],
                 ],
@@ -267,7 +268,7 @@ if (!function_exists('content_schema')) {
                         'intro_image'   => $f('image', 'Imagem', $img . 'corporativo-escritorio.jpg'),
                         'intro_eyebrow' => $f('text', 'Texto pequeno acima do título', 'Sobre nós'),
                         'intro_title'   => $f('text', 'Título', 'Uma trajetória construída obra a obra.'),
-                        'intro_text'    => $f('textarea', 'Texto', "A Mafedo Engenharia nasceu em São Paulo com o propósito de executar projetos de arquitetura com o mesmo cuidado com que foram desenhados.\n\n[Texto provisório. A história completa da empresa, com a origem, os fundadores e os marcos mais importantes, será enviada pela Mafedo.]", $mock . ' Deixe uma linha em branco para separar parágrafos.'),
+                        'intro_text'    => $f('textarea', 'Texto', "A Mafedo Engenharia nasceu em São Paulo com o propósito de executar projetos de arquitetura com o mesmo cuidado com que foram desenhados.\n\nFundada por Fernando e Nathacia Brocchini, a empresa começou atendendo reformas residenciais e, obra após obra, ampliou sua atuação para escritórios corporativos e espaços comerciais, sempre com acompanhamento técnico próximo e gestão estruturada.\n\nHoje, a Mafedo reúne uma equipe técnica multidisciplinar e trabalha lado a lado com escritórios de arquitetura e design de interiores, do planejamento à entrega.", $mock . ' Deixe uma linha em branco para separar parágrafos.'),
                     ]],
                     'evolucao' => ['label' => 'Nossa evolução', 'fields' => [
                         'evo_eyebrow' => $f('text', 'Texto pequeno acima do título', 'Nossa evolução'),
@@ -281,9 +282,10 @@ if (!function_exists('content_schema')) {
                             'text'   => $f('textarea', 'Texto'),
                         ],
                         'defaults' => [
-                            ['period' => 'Início', 'title' => 'Fundação em São Paulo', 'text' => '[Como e por que a empresa começou.]'],
-                            ['period' => 'Crescimento', 'title' => 'Obras corporativas e comerciais', 'text' => '[Quando a atuação se ampliou para escritórios e espaços comerciais.]'],
-                            ['period' => 'Hoje', 'title' => 'Três segmentos de atuação', 'text' => 'Obras residenciais, corporativas e comerciais, com equipe técnica multidisciplinar e parceria com escritórios de arquitetura.'],
+                            ['period' => '2017', 'title' => 'Fundação em São Paulo', 'text' => 'Início das atividades com reformas residenciais e acompanhamento técnico direto dos sócios em cada obra.'],
+                            ['period' => '2020', 'title' => 'Obras corporativas e comerciais', 'text' => 'A atuação se amplia para escritórios e lojas, com processos de planejamento e suprimentos estruturados.'],
+                            ['period' => '2023', 'title' => 'Parceria com arquitetos', 'text' => 'Consolidação das parcerias com escritórios de arquitetura e design de interiores de São Paulo.'],
+                            ['period' => 'Hoje', 'title' => 'Três segmentos de atuação', 'text' => 'Obras residenciais, corporativas e comerciais, com equipe técnica multidisciplinar.'],
                         ],
                     ],
                     'fundadores' => ['label' => 'Liderança', 'fields' => [
@@ -291,16 +293,18 @@ if (!function_exists('content_schema')) {
                         'founders_title'   => $f('text', 'Título', 'Quem conduz a Mafedo.'),
                     ]],
                     'fundadores_itens' => ['label' => 'Fundadores e liderança (pessoas)', 'repeat' => 4, 'prefix' => 'founder',
-                        'hint' => $mock . ' Foto vertical, de preferência com fundo neutro. Deixe o nome vazio para esconder.',
+                        'hint' => $mock . ' Foto vertical, de preferência com fundo neutro. Sem foto, aparecem as iniciais do nome. Deixe o nome vazio para esconder.',
                         'fields' => [
                             'name'  => $f('text', 'Nome'),
                             'role'  => $f('text', 'Cargo e formação'),
                             'photo' => $f('image', 'Foto'),
                             'text'  => $f('textarea', 'Apresentação curta'),
                         ],
-                        'defaults' => [
-                            ['name' => 'Nome do sócio-fundador', 'role' => 'Engenheiro civil | Sócio-fundador', 'text' => '[Formação, experiência e papel na Mafedo.]'],
-                            ['name' => 'Nome do sócio-fundador', 'role' => 'Cargo | Sócio-fundador', 'text' => '[Formação, experiência e papel na Mafedo.]'],
+                        'defaults' => [ // nomes reais dos sócios, cargos e textos de mockup
+                            ['name' => 'Fernando', 'role' => 'Sócio-fundador | Engenharia e obras',
+                             'text' => 'Responsável pela condução técnica das obras, do planejamento executivo à entrega. Acompanha de perto a compatibilização dos projetos e o padrão de execução de cada frente.'],
+                            ['name' => 'Nathacia Brocchini', 'role' => 'Sócia-fundadora | Gestão e relacionamento',
+                             'text' => 'Responsável pela gestão da empresa e pelo relacionamento com clientes e escritórios de arquitetura, garantindo comunicação clara em todas as etapas da obra.'],
                         ],
                     ],
                     'equipe' => ['label' => 'Equipe técnica', 'fields' => [
@@ -309,15 +313,15 @@ if (!function_exists('content_schema')) {
                         'team_text'    => $f('textarea', 'Texto', 'Engenheiros, arquitetos, encarregados e equipes de execução trabalham de forma integrada, com procedimentos de segurança e uso de EPIs nas frentes de obra.', $mock),
                     ]],
                     'equipe_fotos' => ['label' => 'Fotos da equipe', 'repeat' => 4, 'prefix' => 'teamphoto',
-                        'hint' => 'Fotos reais: liderança, escritório e equipes em obra com EPIs. Sem foto, aparece um espaço reservado. Deixe a legenda vazia para esconder.',
+                        'hint' => 'As fotos atuais são ilustrativas (mockup). Troque por fotos reais: liderança, escritório e equipes em obra com EPIs. Deixe a legenda vazia para esconder.',
                         'fields' => [
                             'caption' => $f('text', 'Legenda'),
                             'image'   => $f('image', 'Foto'),
                         ],
                         'defaults' => [
-                            ['caption' => 'Liderança'],
-                            ['caption' => 'Escritório'],
-                            ['caption' => 'Equipe em obra, com EPIs'],
+                            ['caption' => 'Planejamento técnico', 'image' => '/assets/images/site/about-approach.jpg'],
+                            ['caption' => 'Escritório', 'image' => $img . 'corporativo-escritorio.jpg'],
+                            ['caption' => 'Equipe em obra, com EPIs', 'image' => '/assets/images/site/home-hero.jpg'],
                         ],
                     ],
                 ],
@@ -702,13 +706,29 @@ if (!function_exists('picture')) {
 }
 
 if (!function_exists('media_or_placeholder')) {
-    /** Foto (picture) ou, se não houver, um espaço reservado discreto com legenda. */
-    function media_or_placeholder(?string $path, string $alt, string $placeholderLabel): string
+    /**
+     * Foto (picture) ou, se a imagem for removida no painel, um bloco neutro
+     * com o símbolo da marca (sem textos do tipo "a enviar").
+     */
+    function media_or_placeholder(?string $path, string $alt, string $placeholderLabel = ''): string
     {
         if ($path !== null && trim($path) !== '') {
             return picture($path, $alt);
         }
-        return '<div class="ph" role="img" aria-label="' . e($placeholderLabel) . '"><span class="ph__ico">' . icon('projeto') . '</span><span class="ph__txt">' . e($placeholderLabel) . '</span></div>';
+        return '<div class="ph" role="img" aria-label="' . e($alt) . '"><img class="ph__mark" src="' . e(asset('images/brand/icon-192.png')) . '" alt="" loading="lazy"></div>';
+    }
+}
+
+if (!function_exists('person_photo')) {
+    /** Foto de uma pessoa ou, sem foto, um retrato tipográfico com as iniciais. */
+    function person_photo(?string $path, string $name): string
+    {
+        if ($path !== null && trim($path) !== '') {
+            return picture($path, $name);
+        }
+        $parts = preg_split('/\s+/', trim($name)) ?: [];
+        $initials = mb_strtoupper(mb_substr($parts[0] ?? '', 0, 1) . (count($parts) > 1 ? mb_substr((string) end($parts), 0, 1) : ''));
+        return '<div class="monogram" role="img" aria-label="' . e($name) . '"><span>' . e($initials) . '</span></div>';
     }
 }
 

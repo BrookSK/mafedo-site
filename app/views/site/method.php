@@ -24,7 +24,7 @@ $certs = content_lines(c('geral.certifications'));
         <div class="method-rows">
             <?php foreach ($steps as $i => $st): ?>
                 <article class="method-row reveal">
-                    <figure class="method-row__media"><?= media_or_placeholder($st['image'], $st['title'], 'Foto interna a enviar') ?></figure>
+                    <figure class="method-row__media"><?= media_or_placeholder($st['image'], $st['title']) ?></figure>
                     <div class="method-row__body">
                         <span class="method__n"><?= str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT) ?></span>
                         <h2><?= e($st['title']) ?></h2>

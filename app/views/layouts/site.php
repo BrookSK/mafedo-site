@@ -60,8 +60,8 @@ $heroHeader = !empty($meta['hero_header']);
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <!-- Manrope (texto e títulos) + Cormorant Garamond (títulos pontuais), conforme a revisão do cliente -->
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Quicksand: mesma família tipográfica da logo, usada no site inteiro (fonte única) -->
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="preload" as="style" href="<?= e(asset('css/site.css')) ?>">
     <link rel="stylesheet" href="<?= e(asset('css/site.css')) ?>">
 
